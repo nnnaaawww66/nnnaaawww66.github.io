@@ -1,661 +1,525 @@
-<!DOCTYPE html>
-<html lang="zh">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>3D粒子手势交互系统</title>
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #000;
-            font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        #video-background {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: 1;
-            transform: scaleX(-1);
-            /* 增强美颜滤镜 */
-            filter: brightness(1.15) contrast(0.98) saturate(1.25) blur(0.8px) sepia(0.05) hue-rotate(355deg);
-        }
-        #canvas-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            pointer-events: none;
-        }
-        #loading {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: white;
-            z-index: 10;
-            font-size: 18px;
-            background: rgba(0,0,0,0.85);
-            backdrop-filter: blur(12px);
-            padding: 16px 28px;
-            border-radius: 40px;
-            text-align: center;
-            letter-spacing: 1px;
-            border: 1px solid rgba(255,105,180,0.6);
-            box-shadow: 0 0 40px rgba(255,105,180,0.4);
-            font-weight: 500;
-            transition: opacity 0.5s;
-            pointer-events: auto;
-        }
-        .instruction {
-            font-size: 11px;
-            color: #ffc0cb;
-            margin-top: 8px;
-            opacity: 0.9;
-        }
-        .status-tip {
-            position: absolute;
-            top: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.55);
-            backdrop-filter: blur(8px);
-            padding: 4px 16px;
-            border-radius: 30px;
-            color: #ffb6c1;
-            font-size: 13px;
-            z-index: 10;
-            font-family: monospace;
-            pointer-events: none;
-            border: 1px solid rgba(255,105,180,0.4);
-            font-weight: bold;
-            letter-spacing: 1px;
-            white-space: nowrap;
-            text-shadow: 0 0 6px rgba(255,105,180,0.5);
-        }
-        .toast-tip {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(10px);
-            color: #ffb6c1;
-            padding: 8px 20px;
-            border-radius: 40px;
-            font-size: 14px;
-            z-index: 20;
-            white-space: nowrap;
-            border: 1px solid rgba(255,105,180,0.5);
-            font-weight: 500;
-            pointer-events: none;
-            transition: opacity 0.5s;
-            opacity: 0;
-            font-family: monospace;
-        }
-        .error-message {
-            position: absolute;
-            bottom: 80px;
-            left: 20px;
-            right: 20px;
-            background: rgba(220, 20, 60, 0.95);
-            color: white;
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 12px;
-            z-index: 10;
-            text-align: center;
-            backdrop-filter: blur(8px);
-            pointer-events: none;
-            font-weight: 500;
-            transition: opacity 0.3s;
-        }
-        .start-btn {
-            background: linear-gradient(135deg, #ff69b4, #ff1493);
-            border: none;
-            color: white;
-            padding: 10px 26px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 40px;
-            cursor: pointer;
-            margin-top: 12px;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 0 20px rgba(255,105,180,0.5);
-            font-family: inherit;
-        }
-        .start-btn:hover {
-            transform: scale(1.03);
-            box-shadow: 0 0 30px rgba(255,105,180,0.8);
-        }
-        @media (max-width: 600px) {
-            .instruction { font-size: 9px; }
-            .status-tip { font-size: 11px; top: 10px; padding: 3px 12px; }
-            #loading { font-size: 15px; padding: 12px 20px; width: 80%; }
-            .start-btn { padding: 8px 20px; font-size: 14px; }
-            .error-message { font-size: 10px; bottom: 60px; }
-            .toast-tip { font-size: 12px; padding: 6px 16px; bottom: 20px; white-space: nowrap; }
-        }
-    </style>
-    
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#142a33"><meta name="description" content="DFB1550 激光驱动板的本地蓝牙监测与控制面板。">
+ <title>DFB1550 · 激光器控制</title>
+ 
+ 
+<style>:root{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#142a33;background:#f3f6f7;font-size:16px;line-height:1.55;color-scheme:light;--blue:#155b87;--border:#d9e2e6;--muted:#576d78;--dark:#142a33}*{box-sizing:border-box}body{margin:0}main{max-width:1160px;margin:auto;padding:20px 24px 30px}button,input,select{font:inherit}button,.button{min-height:44px;border:1px solid #aabdc6;border-radius:8px;padding:10px 17px;background:white;color:var(--dark);cursor:pointer;font-weight:600;transition:background .15s}button:hover:not(:disabled){background:#eef4f7}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #548fc0;outline-offset:3px}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover:not(:disabled){background:#0f466b}.danger{color:#a22b26;border-color:#d8a6a2;background:#fff5f4}.quiet{background:transparent;border-color:transparent;color:var(--muted);font-size:.875rem;padding:8px}.button{text-decoration:none;display:inline-flex;align-items:center}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 22px}.brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none}.brand strong{display:block;font-size:1.125rem;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:.875rem}h1,h2,p{margin:0}h1{font-size:clamp(1.6rem,4vw,2rem);line-height:1.3;margin:10px 0 9px}h2{font-size:1.125rem;font-weight:650}.connection{display:grid;grid-template-columns:1fr auto;gap:20px;padding:26px 30px;background:var(--dark);color:white;border-radius:14px}.connection p{color:#c1d2dc;font-size:1rem;max-width:700px}.connection>.primary{align-self:center;min-width:150px;min-height:54px;font-size:1.05rem;background:#f7fafb;color:var(--dark);border-color:white}.connection>.primary:hover:not(:disabled){background:#dae9ef}.tag{display:inline-block;border:1px solid #7793a4;border-radius:5px;padding:3px 8px;font-size:.875rem}.notice{border-left:3px solid #789aaa;padding:11px 14px;margin:15px 0 20px;color:#3e5966;background:#eaf0f3;font-size:.9375rem}.notice.warning{border-color:#b67616;background:#fff4df;color:#754500}.notice.error{border-color:#b53c33;background:#fff0ee;color:#8c2821}.dashboard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:22px}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:19px}.muted{font-size:.875rem;color:var(--muted)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:21px 17px}.metric>span{color:var(--muted);font-size:.875rem}.metric>div{display:flex;align-items:baseline;gap:7px}.metric strong{font-size:1.45rem;line-height:1.5;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-weight:600}.metric.major strong{font-size:clamp(1.9rem,4vw,2.5rem)}.metric small{font-size:.9rem;color:var(--muted)}.metric p{font-size:.875rem;color:var(--muted)}.metric .unavailable{font-size:1rem;margin-top:9px;color:var(--muted);font-weight:400}.rails{margin-top:24px;border-top:1px solid var(--border);padding-top:14px;display:flex;gap:14px;flex-wrap:wrap;font-size:.875rem;color:var(--muted)}.rails b{font-weight:500;margin-left:5px}.setting+.setting{border-top:1px solid var(--border);margin-top:20px;padding-top:18px}.setting>label{display:block;font-weight:600;margin-bottom:8px}.setting label small{font-size:.875rem;font-weight:400;color:var(--muted);margin-left:5px}.stepper{display:flex;gap:8px}.stepper button{width:46px;padding:7px;font-size:1.25rem}.stepper input{min-width:0;width:100%;background:#f8fafb;border:1px solid #bccbd2;border-radius:7px;padding:10px 12px;font-size:1.15rem;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{appearance:none}.setting p{margin:7px 0;color:var(--muted);font-size:.875rem}.setting .step-label{display:flex;align-items:center;gap:10px;font-size:.875rem;color:var(--muted);font-weight:400;margin:10px 0}.step-label select{min-width:0;flex:1;max-width:240px;border:1px solid #c6d2d8;border-radius:5px;background:white;padding:7px 26px 7px 8px;font-size:.875rem}.apply{width:100%;margin-top:6px;background:#f0f6f9;color:#124f75;border-color:#bfd2df}.control-note{font-size:.875rem;color:var(--muted);margin-top:14px}.run{grid-column:1 / -1}.run>p{color:var(--muted);margin-bottom:16px}.run-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.protection{grid-column:1/-1}.guards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.guard{border:1px solid var(--border);border-radius:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.875rem}.guard b{font-weight:500;color:#306444}.guard.bad{border-color:#d4a6a1;background:#fff5f4}.guard.bad b{color:#a22b26}#fault-detail{margin-top:15px;color:#9c2f26;font-size:.9375rem}footer{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:22px 0 0;font-size:.875rem;color:var(--muted)}.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.browser-guide{grid-column:1/-1;border-top:1px solid #446170;padding-top:15px}.browser-guide .inline{margin-top:12px}.browser-guide button{color:#e5eef3;background:transparent;border-color:#7793a4}.browser-guide a{background:#f7fafb;color:var(--dark)}dialog{width:min(94vw,540px);max-height:88vh;overflow:auto;border:1px solid #aebec6;border-radius:12px;padding:24px;color:var(--dark)}dialog::backdrop{background:#142a3380}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}dialog li{margin:10px 0}dialog p{margin:15px 0;font-size:.9375rem;color:var(--muted)}body.stale .metrics strong{color:#758791}body.demo .connection{background:#54421b}body.demo .notice{border-color:#b67616;background:#fff4df;color:#754500}[hidden]{display:none!important}@media(max-width:760px){main{padding:16px 14px 24px}.connection{padding:21px;grid-template-columns:1fr;gap:17px}.connection>.primary{width:100%;min-height:50px}.dashboard{grid-template-columns:1fr;gap:14px}.panel{padding:18px}.run,.protection{grid-column:auto}.run-actions{grid-template-columns:1fr 1fr}.guards{grid-template-columns:1fr 1fr}footer{align-items:flex-start;flex-direction:column}.section-head{gap:8px}.metrics{gap:20px 12px}.top{margin-bottom:17px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27m1 1 5 5 5-5%27 fill=%27none%27 stroke=%27%23576d78%27 stroke-width=%271.5%27/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important}
 
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.158.0/build/three.module.js"
-            }
-        }
-    </script>
-</head>
+.history{margin-top:24px}.history-tools{flex-wrap:wrap}.history select{max-width:100%;padding:8px}.history canvas{display:block;width:100%;height:720px;touch-action:none;border:1px solid #36505a;border-radius:8px}.history-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}.history-values span{padding:8px;background:#10252e;border-radius:6px;font-size:13px}#history-info.error{color:#ff7676} @media(max-width:600px){.history canvas{height:800px}.history-tools button{font-size:12px}}
+</style></head>
 <body>
-    <video id="video-background" autoplay playsinline muted></video>
-    <div id="canvas-container"></div>
-    <div id="loading">
-        ✨ 粒子幻境 ✨
-        <div class="instruction">
-            👐 数字1-3切换文字 &nbsp;|&nbsp; ✊ 握拳爱心 &nbsp;|&nbsp; ✋ 张开扩散<br>
-            ✨ 双手划过区域都会推开粒子
-        </div>
-        <button class="start-btn" id="startBtn">🎥 启动摄像头</button>
+ <main>
+  <header class="top"><a class="brand" href="#" aria-label="DFB1550 首页"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxNDJhMzMiLz48cGF0aCBkPSJNMTUgMjBoMTd2MjRIMTV6IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0zNiAzMmgxN00zOSAyNGwxMC01TTM5IDQwbDEwIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhkYzVlNyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4K" width="38" height="38" alt=""><span><strong>DFB1550</strong><small>激光器控制面板</small></span></a><button id="help-open" class="quiet">使用帮助</button></header>
+  <section class="connection" aria-labelledby="connection-title">
+   <div><span id="connection-tag" class="tag">尚未连接</span><h1 id="connection-title">连接你的激光器</h1><p id="connection-hint">给驱动板通电，打开手机蓝牙，然后点击连接。</p></div>
+   <button id="connect" class="primary">连接设备</button>
+   <div id="browser-guide" class="browser-guide" hidden><p id="browser-hint"></p><div class="inline"><a class="button" href="https://apps.apple.com/cn/app/bluefy-web-ble-browser/id1492822055" id="bluefy-download">安装 Bluefy</a><button id="copy-url">复制本页网址</button></div></div>
+  </section>
+  <div id="notice" class="notice" role="status">连接后显示板端实际数据。当前没有设备读数。</div>
+  <div class="dashboard">
+   <section class="measure panel" aria-labelledby="measure-title">
+    <div class="section-head"><h2 id="measure-title">当前运行</h2><span id="freshness" class="muted">等待连接</span></div>
+    <div class="metrics">
+     <div class="metric major"><span>LD 实际电流</span><div><strong id="ld-current">—</strong><small>mA</small></div><p id="ld-mode">激光状态未知</p></div>
+     <div class="metric major"><span>激光器温度</span><div><strong id="temperature">—</strong><small>°C</small></div><p id="tec-mode">温控状态未知</p></div>
+     <div class="metric"><span>TEC 电压</span><div><strong id="tec-voltage">—</strong><small>V</small></div></div>
+     <div class="metric"><span>TEC 电流</span><div><strong id="tec-current">—</strong><small>mA</small></div></div>
+     <div class="metric"><span>监测 PD 电流</span><div><strong id="pd-current">—</strong><small>µA</small></div></div>
+     <div class="metric"><span>光功率（按样品PD比例估算）</span><div><strong id="power-estimate">—</strong><small>mW</small></div></div><div class="metric"><span>光纤输出波长</span><div><strong class="unavailable">未接波长计</strong></div></div>
     </div>
-    <div class="status-tip" id="status-tip">✨ 等待启动</div>
-    <div id="toastTip" class="toast-tip">💡 横屏模式显示效果更佳</div>
+    <div class="rails"><span>输入电压 <b id="vin">未配置采样</b></span><span>LD 电源 <b id="vld">未配置采样</b></span><span>数字电源 <b id="vsys">未配置采样</b></span></div>
+   </section>
+   <section class="control panel" aria-labelledby="control-title">
+    <div class="section-head"><h2 id="control-title">调节设定</h2><span id="permission" class="muted">尚未授权</span></div>
+    <div class="setting"><label for="target-current">LD 目标电流 <small>mA</small></label><div class="stepper"><button data-step="current:-1" aria-label="减小目标电流" disabled>−</button><input id="target-current" inputmode="decimal" type="number" value="39.230000" step="0.000060" disabled><button data-step="current:1" aria-label="增大目标电流" disabled>＋</button></div><p id="current-accepted">板端设定：—</p><label class="step-label" for="current-step">每次调整<select id="current-step"><option value="0.00006">0.000060 mA（60 nA）</option><option value="0.001">0.001 mA</option><option value="0.01">0.01 mA</option><option value="0.1">0.1 mA</option></select></label><button id="apply-current" class="apply" disabled>应用电流</button></div>
+    <div class="setting"><label for="target-temp">目标温度 <small>°C</small></label><div class="stepper"><button data-step="temp:-1" aria-label="降低目标温度" disabled>−</button><input id="target-temp" inputmode="decimal" type="number" value="25.000" step="0.001" disabled><button data-step="temp:1" aria-label="提高目标温度" disabled>＋</button></div><p id="temp-accepted">板端设定：—</p><button id="apply-temp" class="apply" disabled>应用温度</button></div>
+    <p class="control-note">设定以板端确认值为准；细调步幅不代表测量精度。</p>
+   </section>
+   <section class="run panel" aria-labelledby="run-title"><div class="section-head"><h2 id="run-title">运行控制</h2><span id="run-state" class="tag">未连接</span></div><p id="run-hint">连接后按“启动温控”，待温度稳定后再请求出光。</p><div class="run-actions"><button id="start-tec" disabled>启动温控</button><button id="start-ld" class="primary" disabled>请求出光</button><button id="stop-ld" class="danger" disabled>停止出光</button><button id="stop-all" disabled>全部停机</button></div></section>
+   <section class="panel"><h2>开机自动运行</h2><p id="autoboot-state">等待读取配置状态</p><p>停机后保存当前设定。以后正常上电会自动启动温控，检查并稳定后自动使能LD。异常复位或故障停机不自动恢复；本功能不会闭环校准LD电流。</p><button id="autoboot-enable">保存当前设定并启用自动运行</button><button id="autoboot-disable">关闭开机自动运行</button></section>
+   <section class="protection panel" aria-labelledby="protection-title"><div class="section-head"><h2 id="protection-title">保护状态</h2><span id="fault-summary" class="muted">等待设备上报</span></div><div id="guard-list" class="guards"><p class="muted">连接后显示各项硬件保护状态。</p></div><div id="fault-detail" hidden></div></section>
+  </div>
 
-    <script type="module">
-        import * as THREE from 'three';
-
-        // ======================= 高密度配置 =======================
-        const MAX_PARTICLES = 128000;
-        const CORE_PARTICLES = 82000;
-        const FLOATING_PARTICLES = MAX_PARTICLES - CORE_PARTICLES;
-        
-        let scene, camera, renderer, particles, geometry, material;
-        let positionsAttr, targetPositions, colorsAttr;
-        
-        let currentState = 'DIFFUSE';
-        let lerpSpeed = 0.012;         
-        let targetParticleSize = 0.52;
-        
-        // 双手位置及可见性
-        let leftHandPos = new THREE.Vector3(999, 999, 999);
-        let rightHandPos = new THREE.Vector3(999, 999, 999);
-        let leftHandVisible = false;
-        let rightHandVisible = false;
-        
-        let rightHandRotation = 0;
-        let targetRightHandRotation = 0;
-        
-        let text1Core = [], text1Aura = [];
-        let text2Core = [], text2Aura = [];
-        let text3Core = [], text3Aura = [];
-        let heartCore = [], heartAura = [];
-        let diffuseTargets = [];
-        
-        const videoElement = document.getElementById('video-background');
-        const loadingElement = document.getElementById('loading');
-        const statusTip = document.getElementById('status-tip');
-        const startBtn = document.getElementById('startBtn');
-        const toastTip = document.getElementById('toastTip');
-        
-        let worldWidth = 100, worldHeight = 100;
-        let cameraStream = null;
-        let handsInstance = null;
-        let cameraInstance = null;
-        let isCameraRunning = false;
-        let isStarting = false;
-        
-        function showToast(message, duration = 3000) {
-            toastTip.textContent = message;
-            toastTip.style.opacity = '1';
-            setTimeout(() => {
-                toastTip.style.opacity = '0';
-            }, duration);
+  <section class="panel history" aria-label="连续记录">
+   <div class="section-head"><h2>连续曲线 · 原始监测采样</h2><span id="history-rate">等待采样</span></div>
+   <p class="muted">实线=实时值，虚线=设定值。拖动或双指平移，滚轮/双指缩放；各图共用时间轴。LD电流约40µA/码，无法测100nA纹波；光功率为PD比例估算。LD两端电压未接入采样。</p>
+   <div class="inline history-tools"><label>记录速率 <select id="record-rate"><option>2</option><option>5</option><option>10</option><option>20</option><option selected>50</option></select> Hz</label><button id="set-rate">应用速率</button><button id="chart-live">跟随实时</button><button id="chart-all">加载本次全部</button><button id="chart-export">导出可缩放曲线 HTML</button><button id="history-csv">导出完整CSV</button></div>
+   <div class="inline"><select id="history-sessions" aria-label="已保存记录"></select><button id="history-open">查看已保存记录</button></div>
+   <p id="history-info" role="status">连接后自动记录到本机浏览器。页面后台、断连、关机期间无法记录；请及时导出备份。</p>
+   <div id="history-chart"></div><div id="history-values" class="history-values"></div>
+  </section>
+  <footer><span>手机与设备直接通过蓝牙通信，读数不上传服务器。</span><div class="inline"><button id="demo-toggle" class="quiet">先看演示</button><button id="download-log" class="quiet" disabled>导出本次记录</button></div></footer>
+ </main>
+ <dialog id="help"><div class="dialog-head"><h2>开始使用</h2><button id="help-close" aria-label="关闭帮助">关闭</button></div><ol><li>给板子通电，手机打开蓝牙。</li><li>安卓用 Chrome；iPhone 用 Bluefy 打开本页。</li><li>点“连接设备”，选择你的 BT311 或 DFB 设备。</li><li>连接后，LD关闭时长按板上激光键2秒授予本次远控权限，再启动温控和请求出光。</li></ol><p>蓝牙已连上但没有参数？板端需要烧录与本面板配套的通信固件。本板首次上电需等待30秒；温度稳定10秒后才能请求出光。跨粗调档位和修改温度须先停光。此页面不会自动读取任意串口文字，也不会自动推算未采样的电源或波长。</p><p>离开页面或连接中断后，远控授权应由板端超时撤销。手机停机按钮不能替代板上的硬件保护。</p><button id="help-copy" class="apply">复制控制页网址</button></dialog>
+<script>(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DFB = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const CMD = Object.freeze({ STATUS: 1, STOP: 2, SET_LD: 16, SET_TEMP: 17, START_TEC: 32, START_LD: 33, HEARTBEAT: 49, STREAM: 50, PROFILE: 51 });
+  const ACK = 128, STATUS = 129, MAX = 96;
+  function crc16(bytes) {
+    let crc = 65535;
+    for (const b of bytes) {
+      crc ^= b << 8;
+      for (let i = 0; i < 8; i++) crc = ((crc << 1) ^ ((crc & 32768) ? 4129 : 0)) & 65535;
+    }
+    return crc;
+  }
+  function encode(type, seq, payload = new Uint8Array()) {
+    if (!(payload instanceof Uint8Array) || payload.length > MAX) throw new Error('Invalid payload');
+    const b = new Uint8Array(9 + payload.length), d = new DataView(b.buffer);
+    b.set([165, 90, 1, type, seq & 255, (seq >> 8) & 255, payload.length]);
+    b.set(payload, 7); d.setUint16(b.length - 2, crc16(b.subarray(2, b.length - 2)), true);
+    return b;
+  }
+  function integer(value, signed = false) {
+    if (!Number.isInteger(value) || value < (signed ? -2147483648 : 0) || value > (signed ? 2147483647 : 4294967295)) throw new Error('Invalid integer');
+    const b = new Uint8Array(4), d = new DataView(b.buffer);
+    if (signed) d.setInt32(0, value, true); else d.setUint32(0, value, true);
+    return b;
+  }
+  class Parser {
+    constructor(onFrame) { this.onFrame = onFrame; this.buffer = []; this.badCrc = 0; }
+    reset() { this.buffer = []; }
+    push(bytes) {
+      for (const byte of bytes) {
+        this.buffer.push(byte);
+        while (this.buffer.length >= 2) {
+          if (this.buffer[0] !== 165 || this.buffer[1] !== 90) { this.buffer.shift(); continue; }
+          if (this.buffer.length < 7) break;
+          if (this.buffer[2] !== 1 || this.buffer[6] > MAX) { this.buffer.shift(); continue; }
+          const size = 9 + this.buffer[6];
+          if (this.buffer.length < size) break;
+          const b = Uint8Array.from(this.buffer.slice(0, size));
+          const checksum = b[size - 2] | (b[size - 1] << 8);
+          if (crc16(b.subarray(2, size - 2)) !== checksum) { this.badCrc++; this.buffer.shift(); continue; }
+          this.buffer.splice(0, size);
+          this.onFrame({ type: b[3], seq: b[4] | (b[5] << 8), payload: b.slice(7, size - 2) });
         }
-        
-        setTimeout(() => {
-            if (window.innerHeight > window.innerWidth) {
-                showToast('📱 建议旋转至横屏，文字显示更完整', 4000);
-            } else {
-                showToast('✨ 横屏模式体验更佳', 2500);
-            }
+      }
+    }
+  }
+  function status(payload) {
+    if (payload.length !== 67) throw new Error('Unsupported status length');
+    const d = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    const u16 = i => d.getUint16(i, true), u32 = i => d.getUint32(i, true), i32 = i => d.getInt32(i, true);
+    const v = u16(7), valid = (bit, value) => (v & (1 << bit)) ? value : null;
+    const s = { uptime: u32(0), state: d.getUint8(4), flags: u16(5), validMask: v,
+      ld_uA: valid(0, u32(9)), temp_mC: valid(1, i32(13)), tec_mV: valid(2, i32(17)), tec_uA: valid(3, i32(21)),
+      pd_nA: valid(4, u32(25)), vin_mV: valid(5, u16(29)), vld_mV: valid(6, u16(31)), vsys_mV: valid(7, u16(33)),
+      setLd_nA: u32(35), setTemp_mC: i32(39), faults: u32(43), guards: u32(47),
+      ldMin_uA: u32(51), ldMax_uA: u32(55), tempMin_mC: i32(59), tempMax_mC: i32(63) };
+    if (s.state > 5 || s.ldMin_uA > s.ldMax_uA || s.ldMax_uA > 70000 || s.tempMin_mC > s.tempMax_mC || s.tempMin_mC < -40000 || s.tempMax_mC > 85000) throw new Error('Invalid board limits');
+    return s;
+  }
+  function telemetry(payload) {
+    if(payload.length!==49)throw new Error('Unsupported telemetry');
+    const d=new DataView(payload.buffer,payload.byteOffset,payload.byteLength), v=d.getUint16(8,true);
+    const u=i=>d.getUint32(i,true),n=i=>d.getInt32(i,true), ok=(bit,x)=>v&(1<<bit)?x:null;
+    return {sampleSeq:u(0),uptime:u(4),validMask:v,ld_uA:ok(0,u(10)),temp_mC:ok(1,n(14)),tec_mV:ok(2,n(18)),tec_uA:ok(3,n(22)),pd_nA:ok(4,u(26)),setLd_nA:u(30),setTemp_mC:n(34),faults:u(38),guards:u(42),flags:d.getUint16(46,true),streamHz:d.getUint8(48),ld_mV:null};
+  }
+  return { telemetry, CMD, ACK, STATUS, crc16, encode, integer, Parser, status, MAX };
+});
+
+(function (root) {
+  'use strict';
+  const uuid = short => `0000${short}-0000-1000-8000-00805f9b34fb`;
+  const SERVICE = uuid('ffe0'), RX = uuid('ffe1'), TX = uuid('ffe2');
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  class Link {
+    constructor(events = {}) {
+      this.events = events; this.seq = 0; this.generation = 0; this.pending = new Map(); this.queue = Promise.resolve();
+      this.parser = new DFB.Parser(frame => this.frame(frame));
+      this.notify = event => this.parser.push(new Uint8Array(event.target.value.buffer, event.target.value.byteOffset, event.target.value.byteLength));
+      this.dropped = () => this.cleanup();
+    }
+    nextSeq() { this.seq = (this.seq + 1) & 65535; return this.seq; }
+    async connect() {
+      if (!navigator.bluetooth) throw new Error('当前浏览器不能连接蓝牙，请使用页面提示的浏览器。');
+      if (!window.isSecureContext) throw new Error('请使用 HTTPS 正式网址。');
+      await this.disconnect();
+      const generation = this.generation;
+      this.events.state?.('选择设备');
+      const device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'BT311' }, { namePrefix: 'DFB' }, { services: [SERVICE] }], optionalServices: [SERVICE] });
+      if (generation !== this.generation) return;
+      this.device = device; device.addEventListener('gattserverdisconnected', this.dropped);
+      this.events.state?.('正在连接');
+      try {
+        const server = await device.gatt.connect();
+        if (generation !== this.generation) { device.gatt.disconnect(); return; }
+        const service = await server.getPrimaryService(SERVICE);
+        const all = await service.getCharacteristics();
+        this.rx = all.find(c => c.uuid.toLowerCase() === RX && (c.properties.notify || c.properties.indicate));
+        this.tx = all.find(c => c.uuid.toLowerCase() === TX && (c.properties.write || c.properties.writeWithoutResponse));
+        if (!this.rx || !this.tx) throw new Error('BT311 服务或读写通道不匹配，请核对模块配置。');
+        this.rx.addEventListener('characteristicvaluechanged', this.notify);
+        await this.rx.startNotifications();
+        await sleep(150);
+        if (generation !== this.generation) return;
+        this.connected = true; this.events.connected?.(device.name || 'BT311');
+        await this.send(DFB.CMD.STATUS);
+        const hz=await this.send(DFB.CMD.STREAM,Uint8Array.of(50),true);
+        this.events.rate?.(hz);
+        this.timer = setInterval(() => {
+          if (!this.connected || this.busy || this.pending.size) return;
+          this.send(DFB.CMD.STATUS).catch(e => this.events.error?.(e));
+        }, 500);
+        this.heartbeat = setInterval(() => {
+          // Enqueue even while a status write is active; synchronized timers
+          // must not starve the board's keepalive.
+          if (this.connected) this.send(DFB.CMD.HEARTBEAT).catch(() => {});
         }, 1000);
-        
-        function initThreeJS() {
-            const container = document.getElementById('canvas-container');
-            scene = new THREE.Scene();
-            scene.background = null;
-            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.3, 500);
-            camera.position.z = 118;
-            camera.position.y = 0;
-            const vFov = camera.fov * Math.PI / 180;
-            worldHeight = 2 * Math.tan(vFov / 2) * camera.position.z;
-            worldWidth = worldHeight * camera.aspect;
-            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            container.appendChild(renderer.domElement);
-            createParticles();
-            generateAllShapes();
-            window.addEventListener('resize', onWindowResize);
-            animate();
-        }
-        
-        function createParticles() {
-            geometry = new THREE.BufferGeometry();
-            positionsAttr = new Float32Array(MAX_PARTICLES * 3);
-            targetPositions = new Float32Array(MAX_PARTICLES * 3);
-            colorsAttr = new Float32Array(MAX_PARTICLES * 3);
-            const pinkDeep = new THREE.Color(0xff3388);
-            const pinkMid = new THREE.Color(0xff69b4);
-            const pinkLight = new THREE.Color(0xffb6c1);
-            const whiteSoft = new THREE.Color(0xffe4e8);
-            for (let i = 0; i < MAX_PARTICLES; i++) {
-                const i3 = i * 3;
-                const radius = 95 * Math.pow(Math.random(), 0.6);
-                const theta = Math.random() * Math.PI * 2;
-                const phi = Math.acos(2 * Math.random() - 1);
-                const x = radius * Math.sin(phi) * Math.cos(theta);
-                const y = radius * Math.sin(phi) * Math.sin(theta) * 0.7;
-                const z = radius * Math.cos(phi) * 0.6 + (Math.random() - 0.5) * 35;
-                positionsAttr[i3] = x;
-                positionsAttr[i3+1] = y;
-                positionsAttr[i3+2] = z;
-                targetPositions[i3] = x;
-                targetPositions[i3+1] = y;
-                targetPositions[i3+2] = z;
-                let finalColor;
-                const rand = Math.random();
-                if (rand < 0.4) finalColor = pinkDeep.clone().lerp(pinkMid, Math.random());
-                else if (rand < 0.7) finalColor = pinkMid.clone().lerp(pinkLight, Math.random());
-                else finalColor = pinkLight.clone().lerp(whiteSoft, Math.random());
-                colorsAttr[i3] = finalColor.r;
-                colorsAttr[i3+1] = finalColor.g;
-                colorsAttr[i3+2] = finalColor.b;
-            }
-            geometry.setAttribute('position', new THREE.BufferAttribute(positionsAttr, 3));
-            geometry.setAttribute('color', new THREE.BufferAttribute(colorsAttr, 3));
-            material = new THREE.PointsMaterial({ size: targetParticleSize, vertexColors: true, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
-            particles = new THREE.Points(geometry, material);
-            scene.add(particles);
-        }
-        
-        function generateAllShapes() {
-            console.log("生成高密度爱心与完整汉字...");
-            const textVerticalOffset = 12;
-            const t1 = generateSoftTextWithAura("HELLO", 280, 0.086, CORE_PARTICLES, FLOATING_PARTICLES, textVerticalOffset);
-            text1Core = t1.core; text1Aura = t1.aura;
-            const t2 = generateSoftTextWithAura("我是青青", 240, 0.092, CORE_PARTICLES, FLOATING_PARTICLES, textVerticalOffset);
-            text2Core = t2.core; text2Aura = t2.aura;
-            const t3 = generateSoftTextWithAura("很高兴认识你", 200, 0.089, CORE_PARTICLES, FLOATING_PARTICLES, textVerticalOffset);
-            text3Core = t3.core; text3Aura = t3.aura;
-            const heart = generatePlumpHeart(CORE_PARTICLES, FLOATING_PARTICLES);
-            heartCore = heart.core; heartAura = heart.aura;
-            for (let i = 0; i < MAX_PARTICLES; i++) {
-                const radius = 105 * Math.pow(Math.random(), 0.55);
-                const theta = Math.random() * Math.PI * 2;
-                const phi = Math.acos(2 * Math.random() - 1);
-                const x = radius * Math.sin(phi) * Math.cos(theta);
-                const y = radius * Math.sin(phi) * Math.sin(theta) * 0.75;
-                const z = radius * Math.cos(phi) * 0.7 + (Math.random() - 0.5) * 38;
-                diffuseTargets.push(new THREE.Vector3(x, y, z));
-            }
-        }
-        
-        function generateSoftTextWithAura(text, fontSize, scale, coreCount, auraCount, verticalOffset) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 2400;
-            canvas.height = 900;
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = `${fontSize}px "Microsoft YaHei", "PingFang SC", "Segoe UI", "KaiTi"`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(text, canvas.width / 2, canvas.height / 2);
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.fillStyle = 'rgba(255,255,255,0.25)';
-            for (let i = 0; i < 3; i++) {
-                ctx.fillText(text, canvas.width / 2 + (i-1)*1.2, canvas.height / 2 + (i-1)*1.2);
-            }
-            ctx.globalCompositeOperation = 'source-over';
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const data = imgData.data;
-            const corePoints = [];
-            for (let y = 0; y < canvas.height; y += 1.0) {
-                for (let x = 0; x < canvas.width; x += 1.0) {
-                    const idx = (Math.floor(y) * canvas.width + Math.floor(x)) * 4;
-                    const brightness = data[idx];
-                    if (brightness > 80 && (brightness > 200 || Math.random() < (brightness - 80) / 200)) {
-                        const px = (x - canvas.width / 2) * scale;
-                        let py = -(y - canvas.height / 2) * scale;
-                        py += verticalOffset;
-                        corePoints.push(new THREE.Vector3(px, py, (Math.random() - 0.5) * 1.0));
-                    }
-                }
-            }
-            while (corePoints.length < coreCount) corePoints.push(corePoints[Math.floor(Math.random() * corePoints.length)].clone());
-            const finalCore = corePoints.slice(0, coreCount);
-            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-            for (const p of finalCore) {
-                if (p.x < minX) minX = p.x;
-                if (p.x > maxX) maxX = p.x;
-                if (p.y < minY) minY = p.y;
-                if (p.y > maxY) maxY = p.y;
-            }
-            const centerX = (minX + maxX) / 2;
-            const centerY = (minY + maxY) / 2;
-            const width = maxX - minX;
-            const height = maxY - minY;
-            const outerRadius = Math.max(width, height) * 0.68;
-            const auraPoints = [];
-            for (let i = 0; i < auraCount; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const rad = outerRadius + 10 + Math.random() * 30;
-                let x = centerX + Math.cos(angle) * rad;
-                let y = centerY + Math.sin(angle) * rad * 0.9;
-                x += (Math.random() - 0.5) * 12;
-                y += (Math.random() - 0.5) * 10;
-                const z = (Math.random() - 0.5) * 12;
-                auraPoints.push(new THREE.Vector3(x, y, z));
-            }
-            return { core: finalCore, aura: auraPoints };
-        }
-        
-        function generatePlumpHeart(coreCount, auraCount) {
-            const corePoints = [];
-            for (let i = 0; i < coreCount * 0.7; i++) {
-                const t = Math.random() * Math.PI * 2;
-                const r = Math.pow(Math.random(), 0.7);
-                const xRaw = 16 * Math.pow(Math.sin(t), 3);
-                const yRaw = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
-                const scaleFactor = 1.82;
-                let x = xRaw * scaleFactor * r;
-                let y = (yRaw * scaleFactor * r) - 2.2;
-                const z = (Math.sin(t * 3) * 1.2 + (Math.random() - 0.5) * 2.2) * (1 - r * 0.3);
-                corePoints.push(new THREE.Vector3(x, y, z));
-            }
-            const innerCount = coreCount * 0.2;
-            for (let i = 0; i < innerCount; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const rad = Math.pow(Math.random(), 1.2) * 11;
-                const xOff = Math.cos(angle) * rad;
-                const yOff = Math.sin(angle) * rad * 0.9 - 1.2;
-                corePoints.push(new THREE.Vector3(xOff, yOff, (Math.random() - 0.5) * 3.5));
-            }
-            const edgeCount = coreCount * 0.1;
-            for (let i = 0; i < edgeCount; i++) {
-                const t = Math.random() * Math.PI * 2;
-                const xRaw = 16 * Math.pow(Math.sin(t), 3);
-                const yRaw = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
-                const scaleFactor = 1.82;
-                let x = xRaw * scaleFactor;
-                let y = yRaw * scaleFactor - 2.2;
-                x += (Math.random() - 0.5) * 1.2;
-                y += (Math.random() - 0.5) * 1.2;
-                corePoints.push(new THREE.Vector3(x, y, (Math.random() - 0.5) * 2.5));
-            }
-            while (corePoints.length < coreCount) corePoints.push(corePoints[Math.floor(Math.random() * corePoints.length)].clone());
-            const finalCore = corePoints.slice(0, coreCount);
-            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-            for (const p of finalCore) {
-                if (p.x < minX) minX = p.x;
-                if (p.x > maxX) maxX = p.x;
-                if (p.y < minY) minY = p.y;
-                if (p.y > maxY) maxY = p.y;
-            }
-            const centerX = (minX + maxX) / 2;
-            const centerY = (minY + maxY) / 2;
-            const width = maxX - minX;
-            const height = maxY - minY;
-            const outerRad = Math.max(width, height) * 0.65;
-            const auraPoints = [];
-            for (let i = 0; i < auraCount; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const rad = outerRad + 10 + Math.random() * 32;
-                let x = centerX + Math.cos(angle) * rad;
-                let y = centerY + Math.sin(angle) * rad * 0.85;
-                x += (Math.random() - 0.5) * 10;
-                y += (Math.random() - 0.5) * 9;
-                const z = (Math.random() - 0.5) * 14;
-                auraPoints.push(new THREE.Vector3(x, y, z));
-            }
-            return { core: finalCore, aura: auraPoints };
-        }
-        
-        function setupMediaPipe() {
-            if (!window.Hands) { showError("MediaPipe 加载失败"); return false; }
-            handsInstance = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
-            handsInstance.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-            handsInstance.onResults(onResults);
-            return true;
-        }
-        
-        function onResults(results) {
-            if (!scene || !isCameraRunning) return;
-            
-            let anyFist = false, anyGesture = 0;
-            // 临时存储左右手位置
-            let tempLeft = null, tempRight = null;
-            let rightAngle = 0, rightExists = false;
-            
-            if (results.multiHandLandmarks && results.multiHandedness) {
-                for (let idx = 0; idx < results.multiHandLandmarks.length; idx++) {
-                    const lm = results.multiHandLandmarks[idx];
-                    const label = results.multiHandedness[idx].label;
-                    const fingersUp = [lm[8].y < lm[6].y, lm[12].y < lm[10].y, lm[16].y < lm[14].y, lm[20].y < lm[18].y];
-                    const upCnt = fingersUp.filter(v=>v).length;
-                    if (upCnt === 0) anyFist = true;
-                    let g = 0;
-                    if (fingersUp[0] && !fingersUp[1] && !fingersUp[2] && !fingersUp[3]) g = 1;
-                    else if (fingersUp[0] && fingersUp[1] && !fingersUp[2] && !fingersUp[3]) g = 2;
-                    else if (fingersUp[0] && fingersUp[1] && fingersUp[2] && !fingersUp[3]) g = 3;
-                    if (g > anyGesture) anyGesture = g;
-                    
-                    // 转换坐标到3D世界
-                    const normX = (1 - lm[9].x); // 因为视频镜像
-                    const normY = lm[9].y;
-                    const posX = (normX - 0.5) * worldWidth;
-                    const posY = -(normY - 0.5) * worldHeight;
-                    const posZ = 0;
-                    
-                    if (label === "Left") {
-                        tempLeft = new THREE.Vector3(posX, posY, posZ);
-                    } else if (label === "Right") {
-                        tempRight = new THREE.Vector3(posX, posY, posZ);
-                        rightExists = true;
-                        const dx = lm[9].x - lm[0].x, dy = lm[9].y - lm[0].y;
-                        rightAngle = Math.atan2(dy, dx) + Math.PI/2;
-                    }
-                }
-            }
-            
-            // 更新双手可见性和位置
-            leftHandVisible = (tempLeft !== null);
-            rightHandVisible = (tempRight !== null);
-            if (leftHandVisible) leftHandPos.copy(tempLeft);
-            if (rightHandVisible) rightHandPos.copy(tempRight);
-            if (rightExists) targetRightHandRotation = rightAngle;
-            
-            // 状态机：握拳优先于手势
-            if (anyFist) {
-                currentState = 'HEART';
-            } else if (anyGesture === 1) {
-                currentState = 'TEXT_1';
-            } else if (anyGesture === 2) {
-                currentState = 'TEXT_2';
-            } else if (anyGesture === 3) {
-                currentState = 'TEXT_3';
-            } else {
-                currentState = 'DIFFUSE';
-            }
-            
-            const tipMap = { 'DIFFUSE': '✨ 飘逸扩散 ✨', 'HEART': '💖 粉嫩爱心 💖', 'TEXT_1': '🌟 HELLO 🌟', 'TEXT_2': '🌸 我是青青 🌸', 'TEXT_3': '🎉 很高兴 🎉' };
-            statusTip.innerText = tipMap[currentState];
-            updateTargetPositions();
-        }
-        
-        function updateTargetPositions() {
-            let coreArr = null, auraArr = null;
-            let isShape = false;
-            if (currentState === 'DIFFUSE') {
-                isShape = false;
-                lerpSpeed = 0.01;
-                targetParticleSize = 0.52;
-            } else {
-                isShape = true;
-                lerpSpeed = 0.13;
-                targetParticleSize = 0.55;
-                if (currentState === 'TEXT_1') { coreArr = text1Core; auraArr = text1Aura; }
-                else if (currentState === 'TEXT_2') { coreArr = text2Core; auraArr = text2Aura; }
-                else if (currentState === 'TEXT_3') { coreArr = text3Core; auraArr = text3Aura; }
-                else if (currentState === 'HEART') { coreArr = heartCore; auraArr = heartAura; }
-            }
-            for (let i = 0; i < MAX_PARTICLES; i++) {
-                const i3 = i * 3;
-                if (!isShape) {
-                    if (i < diffuseTargets.length) {
-                        targetPositions[i3] = diffuseTargets[i].x;
-                        targetPositions[i3+1] = diffuseTargets[i].y;
-                        targetPositions[i3+2] = diffuseTargets[i].z;
-                    }
-                } else {
-                    if (i < CORE_PARTICLES && coreArr && i < coreArr.length) {
-                        targetPositions[i3] = coreArr[i].x;
-                        targetPositions[i3+1] = coreArr[i].y;
-                        targetPositions[i3+2] = coreArr[i].z;
-                    } else if (auraArr) {
-                        const idx = i - CORE_PARTICLES;
-                        if (idx < auraArr.length) {
-                            targetPositions[i3] = auraArr[idx].x;
-                            targetPositions[i3+1] = auraArr[idx].y;
-                            targetPositions[i3+2] = auraArr[idx].z;
-                        } else {
-                            targetPositions[i3] = (Math.random() - 0.5) * 200;
-                            targetPositions[i3+1] = (Math.random() - 0.5) * 150;
-                            targetPositions[i3+2] = (Math.random() - 0.5) * 100 - 50;
-                        }
-                    }
-                }
-            }
-        }
-        
-        async function startCamera() {
-            if (isCameraRunning || isStarting) return;
-            isStarting = true;
-            try {
-                loadingElement.innerHTML = "📷 请求摄像头...<div class='instruction'>请允许访问</div>";
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: "user" } });
-                videoElement.srcObject = stream;
-                cameraStream = stream;
-                loadingElement.innerHTML = "🎥 启动手势识别...";
-                await new Promise(r => { videoElement.onloadedmetadata = () => { videoElement.play(); r(); }; });
-                if (!setupMediaPipe()) throw new Error("MediaPipe失败");
-                cameraInstance = new Camera(videoElement, { onFrame: async () => { if (handsInstance && isCameraRunning) await handsInstance.send({ image: videoElement }); }, width: 1280, height: 720 });
-                await cameraInstance.start();
-                isCameraRunning = true;
-                loadingElement.style.opacity = "0";
-                setTimeout(() => loadingElement.style.display = "none", 500);
-                statusTip.innerText = "✨ 飘逸扩散 ✨";
-                if (window.innerHeight > window.innerWidth) {
-                    showToast('📱 横屏模式可让文字显示更完整', 3000);
-                }
-            } catch (err) {
-                console.error(err);
-                let msg = err.name === 'NotAllowedError' ? "❌ 摄像头权限被拒绝" : (err.name === 'NotFoundError' ? "❌ 未检测到摄像头" : "❌ 启动失败");
-                showError(msg);
-                loadingElement.innerHTML = `✨ 失败 ✨<div class='instruction'>${msg}</div>`;
-                loadingElement.style.background = "rgba(220,20,60,0.9)";
-            } finally { isStarting = false; }
-        }
-        
-        function showError(msg) {
-            const div = document.createElement('div');
-            div.className = 'error-message';
-            div.innerHTML = msg;
-            document.body.appendChild(div);
-            setTimeout(() => { div.style.opacity = "0"; setTimeout(() => div.remove(), 3000); }, 5000);
-        }
-        
-        function animate() {
-            requestAnimationFrame(animate);
-            if (!particles) return;
-            material.size += (targetParticleSize - material.size) * 0.1;
-            if (currentState === 'DIFFUSE' && isCameraRunning) {
-                rightHandRotation += (targetRightHandRotation - rightHandRotation) * 0.07;
-                particles.rotation.z = rightHandRotation;
-            } else {
-                particles.rotation.z += (0 - particles.rotation.z) * 0.08;
-            }
-            const pos = geometry.attributes.position.array;
-            const repelRadius = 27;
-            const repelPower = 2.5;
-            const rotZ = particles.rotation.z;
-            const cosZ = Math.cos(-rotZ), sinZ = Math.sin(-rotZ);
-            
-            for (let i = 0; i < MAX_PARTICLES; i++) {
-                const i3 = i * 3;
-                // 向目标位置移动
-                pos[i3] += (targetPositions[i3] - pos[i3]) * lerpSpeed;
-                pos[i3+1] += (targetPositions[i3+1] - pos[i3+1]) * lerpSpeed;
-                pos[i3+2] += (targetPositions[i3+2] - pos[i3+2]) * lerpSpeed;
-                
-                // 左手排斥
-                if (leftHandVisible && isCameraRunning) {
-                    const lx = leftHandPos.x * cosZ - leftHandPos.y * sinZ;
-                    const ly = leftHandPos.x * sinZ + leftHandPos.y * cosZ;
-                    const dx = pos[i3] - lx, dy = pos[i3+1] - ly, dz = pos[i3+2] - leftHandPos.z;
-                    const dsq = dx*dx + dy*dy + dz*dz;
-                    if (dsq < repelRadius * repelRadius) {
-                        const dist = Math.sqrt(dsq);
-                        const force = (repelRadius - dist) / repelRadius * repelPower;
-                        pos[i3] += (dx / dist) * force;
-                        pos[i3+1] += (dy / dist) * force;
-                        pos[i3+2] += (dz / dist) * force;
-                    }
-                }
-                // 右手排斥
-                if (rightHandVisible && isCameraRunning) {
-                    const rx = rightHandPos.x * cosZ - rightHandPos.y * sinZ;
-                    const ry = rightHandPos.x * sinZ + rightHandPos.y * cosZ;
-                    const dx = pos[i3] - rx, dy = pos[i3+1] - ry, dz = pos[i3+2] - rightHandPos.z;
-                    const dsq = dx*dx + dy*dy + dz*dz;
-                    if (dsq < repelRadius * repelRadius) {
-                        const dist = Math.sqrt(dsq);
-                        const force = (repelRadius - dist) / repelRadius * repelPower;
-                        pos[i3] += (dx / dist) * force;
-                        pos[i3+1] += (dy / dist) * force;
-                        pos[i3+2] += (dz / dist) * force;
-                    }
-                }
-            }
-            geometry.attributes.position.needsUpdate = true;
-            renderer.render(scene, camera);
-        }
-        
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            const vFov = camera.fov * Math.PI / 180;
-            worldHeight = 2 * Math.tan(vFov / 2) * camera.position.z;
-            worldWidth = worldHeight * camera.aspect;
-        }
-        
-        initThreeJS();
-        startBtn.addEventListener('click', startCamera);
-    </script>
-</body>
-</html>
+      } catch (error) { await this.disconnect(); throw error; }
+    }
+    frame(frame) {
+      if(frame.type===130){
+        try{this.events.sample?.(DFB.telemetry(frame.payload));}catch(e){this.events.error?.(e);}
+      } else if (frame.type === DFB.STATUS) {
+        try { this.events.status?.(DFB.status(frame.payload)); }
+        catch (e) { this.events.error?.(e); }
+      } else if (frame.type === DFB.ACK && frame.payload.length === 6) {
+        const p = this.pending.get(frame.seq);
+        if (!p || frame.payload[0] !== p.command) return;
+        this.pending.delete(frame.seq); clearTimeout(p.timeout);
+        const result = frame.payload[1];
+        const value = new DataView(frame.payload.buffer, frame.payload.byteOffset, frame.payload.byteLength).getInt32(2, true);
+        if (result === 0) p.resolve(value);
+        else p.reject(new Error(({1:'指令或参数无效',2:'请先在板上确认控制授权',3:'保护条件未满足，板端拒绝执行',4:'设定超出板端允许范围',5:'板端忙，请稍后重试',6:'请先停止激光再调整该设定'})[result] || '板端拒绝执行'));
+      }
+    }
+    send(command, payload = new Uint8Array(), acknowledgment = false) {
+      if (!this.connected || !this.tx) return Promise.reject(new Error('蓝牙未连接'));
+      const sequence = acknowledgment ? this.nextSeq() : this.seq, bytes = DFB.encode(command, sequence, payload), generation = this.generation;
+      let waiter, expired = false;
+      if (acknowledgment) waiter = new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => { expired = true; this.pending.delete(sequence); reject(new Error('板端确认超时，结果未知；连接已断开。请核对板端状态。')); this.disconnect(); }, 2500);
+        this.pending.set(sequence, { resolve, reject, timeout, command });
+      });
+      const operation = this.queue.then(async () => {
+        if (expired || generation !== this.generation || !this.connected) throw new Error('连接已结束或指令已过期');
+        this.busy = true;
+        try {
+          for (let i = 0; i < bytes.length; i += 20) {
+            if (expired || generation !== this.generation || !this.connected) throw new Error('连接已结束或指令已过期');
+            const chunk = bytes.slice(i, i + 20);
+            if (this.tx.properties.write && this.tx.writeValueWithResponse) await this.tx.writeValueWithResponse(chunk);
+            else if (this.tx.writeValueWithoutResponse) await this.tx.writeValueWithoutResponse(chunk);
+            else await this.tx.writeValue(chunk);
+            if (i + 20 < bytes.length) await sleep(20);
+          }
+        } finally { this.busy = false; }
+      });
+      this.queue = operation.catch(() => {});
+      if (!acknowledgment) return operation;
+      // Consume any early rejection and return a single promise to the caller.
+      waiter.catch(() => {});
+      return operation.then(() => waiter, error => {
+        const p = this.pending.get(sequence);
+        if (p) { clearTimeout(p.timeout); this.pending.delete(sequence); p.reject(error); }
+        throw error;
+      });
+    }
+    cleanup() {
+      clearInterval(this.timer); clearInterval(this.heartbeat);
+      this.connected = false; this.generation++; this.parser.reset();
+      if (this.rx) this.rx.removeEventListener('characteristicvaluechanged', this.notify);
+      this.rx = null; this.tx = null;
+      for (const p of this.pending.values()) { clearTimeout(p.timeout); p.reject(new Error('连接已断开')); }
+      this.pending.clear(); this.queue = Promise.resolve(); this.events.disconnected?.();
+    }
+    async disconnect() {
+      const device = this.device;
+      if (device) device.removeEventListener('gattserverdisconnected', this.dropped);
+      this.cleanup(); this.device = null;
+      if (device?.gatt?.connected) device.gatt.disconnect();
+    }
+  }
+  root.DFBBle = Link;
+})(window);
+
+/* No network libraries. Stores received samples, never fabricates missing ones. */
+(function(root){
+ 'use strict';
+ const panels=[
+  ['LD电流 · mA',[['ld_uA',.001,'实时','#57cfbc'],['setLd_nA',.000001,'设定','#f5bc69',true]]],
+  ['温度 · °C',[['temp_mC',.001,'实时','#78b8ff'],['setTemp_mC',.001,'设定','#f5bc69',true]]],
+  ['TEC电压 · V',[['tec_mV',.001,'实时','#bba3ff']]],
+  ['TEC电流 · mA',[['tec_uA',.001,'实时','#ef9ac2']]],
+  ['光功率 · mW（PD比例估算）',[['pd_nA',10/227000,'估算','#e6ce73']]],
+  ['LD两端电压 · V（未接入采样）',[['ld_mV',.001,'实时','#aaa']]]
+ ];
+ function makeChart(host,rows){
+  const canvas=document.createElement('canvas');host.replaceChildren(canvas);canvas.setAttribute('aria-label','时间曲线，拖动平移，滚轮或双指缩放');
+  let data=rows,follow=true,lo=0,hi=30,points=new Map(),hover=null,raf=0;
+  const ctx=canvas.getContext('2d');
+  function bounds(){return data.length?[data[0].elapsed,data[data.length-1].elapsed]:[0,30];}
+  function clamp(){const [a,b]=bounds(),span=Math.max(.02,hi-lo);if(lo<a){lo=a;hi=a+span;}if(hi>b&&b-a>span){hi=b;lo=b-span;}}
+  function request(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});}
+  function draw(){
+   const w=canvas.clientWidth||900,h=canvas.clientHeight||720,dpr=devicePixelRatio||1;
+   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#10232c';ctx.fillRect(0,0,w,h);
+   if(follow){const [a,b]=bounds();hi=Math.max(a+1,b);lo=Math.max(a,hi-30);}
+   const left=w<500?53:68,right=14,width=w-left-right,ph=(h-28)/panels.length;
+   let start=0,end=data.length;while(start<end){const m=(start+end)>>1;if(data[m].elapsed<lo)start=m+1;else end=m;}
+   const visible=[];for(let j=Math.max(0,start-1);j<data.length&&data[j].elapsed<=hi;j++)visible.push(data[j]);
+   panels.forEach(([title,series],i)=>{
+    const y=i*ph+25,bottom=(i+1)*ph-18,height=bottom-y;
+    ctx.font='12px system-ui';ctx.fillStyle='#d8e6e9';ctx.fillText(title,10,i*ph+16);
+    let min=Infinity,max=-Infinity;
+    for(const r of visible)for(const [key,scale]of series)if(r[key]!=null){const v=r[key]*scale;min=Math.min(min,v);max=Math.max(max,v);}
+    if(!Number.isFinite(min)){min=0;max=1;}else{const pad=Math.max((max-min)*.1,Math.abs(max)*.0001,.00001);min-=pad;max+=pad;}
+    for(let n=0;n<3;n++){const py=y+height*n/2;ctx.strokeStyle='#2c424b';ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w-right,py);ctx.stroke();ctx.fillStyle='#9bb0b8';ctx.fillText((max-(max-min)*n/2).toPrecision(5),2,py+4);}
+    for(let n=0;n<5;n++){const px=left+width*n/4;ctx.strokeStyle='#263c45';ctx.beginPath();ctx.moveTo(px,y);ctx.lineTo(px,bottom);ctx.stroke();if(i===panels.length-1){ctx.fillStyle='#9bb0b8';ctx.fillText((lo+(hi-lo)*n/4).toFixed(2)+'s',px-15,bottom+16);}}
+    ctx.save();ctx.beginPath();ctx.rect(left,y,width,height);ctx.clip();
+    for(const [key,scale,label,color,dash]of series){
+     ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.setLineDash(dash?[5,4]:[]);ctx.beginPath();let previous=null;
+     // Keep per-pixel extrema as well as endpoints: draw downsampling never averages away peaks.
+     const drawPoints=[];let bucket=null;
+     function emit(){if(bucket){const a=[bucket.first,bucket.min,bucket.max,bucket.last].sort((a,b)=>a.elapsed-b.elapsed);for(const r of [...new Set(a)])drawPoints.push(r);bucket=null;}}
+     for(const r of visible){if(r[key]==null){emit();drawPoints.push(r);continue;}const x=Math.floor((r.elapsed-lo)/(hi-lo)*width);if(!bucket||bucket.x!==x){emit();bucket={x,first:r,last:r,min:r,max:r};}else{bucket.last=r;if(r[key]<bucket.min[key])bucket.min=r;if(r[key]>bucket.max[key])bucket.max=r;}}emit();
+     for(const r of drawPoints){if(r[key]==null){previous=null;continue;}const x=left+(r.elapsed-lo)/(hi-lo)*width,py=bottom-(r[key]*scale-min)/(max-min)*height;
+      if(!previous||r.gap||r.elapsed-previous.elapsed>Math.max(.25,3/(r.streamHz||2)))ctx.moveTo(x,py);else ctx.lineTo(x,py);previous=r;
+     }ctx.stroke();ctx.setLineDash([]);
+    }ctx.restore();
+    let tx=w<500?175:300;for(const [, ,label,color,dash]of series){ctx.fillStyle=color;ctx.fillText((dash?'┄ ':'— ')+label,tx,i*ph+16);tx+=70;}
+    if(hover!==null&&hover>=lo&&hover<=hi){const x=left+(hover-lo)/(hi-lo)*width;ctx.strokeStyle='#c5d8df';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,bottom);ctx.stroke();}
+   });
+   if(!visible.length){ctx.fillStyle='#adbcc3';ctx.fillText('此时间段没有收到数据；未接入的通道不绘制。',70,60);}
+  }
+  canvas.addEventListener('wheel',e=>{e.preventDefault();follow=false;const x=Math.max(0,Math.min(1,(e.offsetX-60)/(canvas.clientWidth-75))),a=lo+(hi-lo)*x,span=Math.max(.02,Math.min(Math.max(1,bounds()[1]-bounds()[0]),(hi-lo)*Math.exp(e.deltaY*.002)));lo=a-span*x;hi=lo+span;clamp();request();},{passive:false});
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});follow=false;});
+  canvas.addEventListener('pointermove',e=>{
+   if(!points.has(e.pointerId)){hover=lo+e.offsetX/canvas.clientWidth*(hi-lo);request();return;}
+   const old=points.get(e.pointerId),before=[...points.values()];points.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=[...points.values()];
+   if(before.length===2){const d0=Math.abs(before[0].x-before[1].x),d1=Math.abs(after[0].x-after[1].x);if(d0>10&&d1>10){const mid=(lo+hi)/2,span=Math.max(.02,(hi-lo)*d0/d1);lo=mid-span/2;hi=mid+span/2;}}
+   else{const dx=(e.clientX-old.x)/(canvas.clientWidth-75)*(hi-lo);lo-=dx;hi-=dx;}clamp();request();
+  });
+  for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,e=>points.delete(e.pointerId));
+  new ResizeObserver(request).observe(host);request();
+  return{set(rows){data=rows;request();},live(){follow=true;request();},all(){follow=false;const [a,b]=bounds();lo=a;hi=Math.max(a+.02,b);request();}};
+ }
+ const $=id=>document.getElementById(id),live=[],buffer=[];
+ const unsaved=[];
+ let session=null,selected=null,last=null,total=0,missed=0,rate=0,windowTimes=[],dbPromise,queue=Promise.resolve(),diskError='',chart,full=false,lastRepaint=0;
+ function db(){return dbPromise??=(new Promise((resolve,reject)=>{if(!root.indexedDB){reject(new Error('当前浏览器不支持持久记录'));return;}const q=indexedDB.open('DFB1550-records-v1',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('sessions',{keyPath:'id'});d.createObjectStore('chunks',{autoIncrement:true}).createIndex('session','session');};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);}));}
+ async function write(store,value){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction(store,'readwrite');t.objectStore(store).put(value);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
+ async function sessions(){try{const d=await db(),q=d.transaction('sessions').objectStore('sessions').getAll();q.onsuccess=()=>{const select=$('history-sessions'),saved=select.value;select.replaceChildren();for(const v of q.result.reverse()){const o=document.createElement('option');o.value=v.id;o.textContent=v.label;select.append(o);}if(saved)select.value=saved;};}catch(e){fail(e);}}
+ function fail(e){diskError=e?.message||'记录存储失败';$('history-info').className='error';$('history-info').textContent='本机记录失败：'+diskError+'。请立即导出，不能保证后续完整保存。';}
+ function flush(){if(!session||!buffer.length)return queue;const chunk={session:session.id,rows:buffer.splice(0)};queue=queue.then(()=>write('chunks',chunk)).catch(e=>{unsaved.push(chunk);fail(e);});return queue;}
+ async function allRows(id){if(!id)throw new Error('没有记录');await flush();await queue;let saved=[];try{const d=await db();saved=await new Promise((resolve,reject)=>{const q=d.transaction('chunks').objectStore('chunks').index('session').getAll(id);q.onsuccess=()=>resolve(q.result.flatMap(x=>x.rows));q.onerror=()=>reject(q.error);});}catch(e){fail(e);}for(const c of unsaved)if(c.session===id)saved.push(...c.rows);if(session?.id===id)saved.push(...buffer);return saved.sort((a,b)=>a.ordinal-b.ordinal);}
+ function download(name,type,text){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);}
+ async function csv(){try{const rows=await allRows(selected||session?.id);if(!rows.length)throw new Error('没有记录');const fields=['ordinal','time','elapsed','sampleSeq','uptime','gap','streamHz','validMask','ld_uA','setLd_nA','temp_mC','setTemp_mC','tec_mV','tec_uA','pd_nA','power_est_mW','ld_mV','flags','faults','guards','demo'];download('DFB完整记录.csv','text/csv;charset=utf-8','\ufeff'+fields.join(',')+'\r\n'+rows.map(r=>fields.map(f=>r[f]??'').join(',')).join('\r\n'));}catch(e){fail(e);}}
+ async function exportHTML(){try{const rows=await allRows(selected||session?.id);if(!rows.length)throw new Error('没有记录');const json=JSON.stringify(rows).replace(/</g,'\\u003c');
+  const script='const panels='+JSON.stringify(panels)+';const makeChart='+makeChart.toString()+';const rows='+json+';const c=makeChart(document.getElementById("chart"),rows);c.all();document.getElementById("all").onclick=()=>c.all();';
+  download('DFB完整交互曲线.html','text/html;charset=utf-8','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DFB离线完整记录</title><style>body{background:#10232c;color:#d8e6e9;font:14px system-ui;margin:20px}canvas{width:100%;height:850px;touch-action:none}button{padding:10px}</style><h1>DFB完整记录 · '+rows.length+'点'+(rows[0].demo?' · 模拟数据':'')+'</h1><p>拖动平移；滚轮或双指缩放。横轴为本次记录秒数。LD电压未接入；功率为估算；曲线无法验证100nA纹波。</p><button id="all">显示全部</button><div id="chart"></div><script>'+script.replace(/<\/script/gi,'<\\/script')+'<\/script></html>');
+ }catch(e){fail(e);}}
+ function push(s,demo){
+  if(!session||session.demo!==demo){flush();session={id:Date.now()+'-'+Math.random().toString(16).slice(2),demo,label:new Date().toLocaleString()+(demo?' · 演示':' · 实测')};selected=session.id;write('sessions',session).then(sessions).catch(fail);last=null;total=missed=0;live.length=0;buffer.length=0;full=false;}
+  const now=Date.now();let gap=false;
+  if(last){const delta=(s.sampleSeq-last.sampleSeq)>>>0,dt=(s.uptime-last.uptime)>>>0;
+   if(delta===0)return;gap=dt>Math.max(250,3000/(s.streamHz||2))||delta>Math.ceil(50/(s.streamHz||2))+1||dt>60000;
+   if(gap)missed++;
+  }
+  const elapsed=last?last.elapsed+((s.uptime-last.uptime)>>>0)/1000:0;
+  const row={...s,ordinal:++total,time:new Date(now).toISOString(),elapsed,gap,demo,power_est_mW:s.pd_nA==null?null:s.pd_nA*10/227000,ld_mV:null};
+  if(last&&((s.uptime-last.uptime)>>>0)>60000)row.elapsed=last.elapsed+Math.max(.001,(now-last.wall)/1000);
+  last={...row,wall:now};buffer.push(row);live.push(row);if(live.length>6000)live.splice(0,live.length-6000);
+  windowTimes.push(now);windowTimes=windowTimes.filter(t=>t>now-3000);rate=windowTimes.length>1?(windowTimes.length-1)*1000/(now-windowTimes[0]):0;
+  if(now-lastRepaint>150){lastRepaint=now;if(!full)chart.set(live);$('history-rate').textContent=rate.toFixed(1)+' Hz 实收 / '+s.streamHz+' Hz 请求';
+   if(!diskError)$('history-info').textContent=(demo?'模拟记录':'真实记录')+'：'+total+'点；检测到'+missed+'处时间/序号缺口。自动保存在本机，'+(full?'正在看历史。':'显示最近6000点，导出保留全部。');
+   $('history-values').replaceChildren();for(const [name,a,v,unit]of [['LD电流',s.ld_uA==null?null:s.ld_uA/1000,s.setLd_nA/1e6,'mA'],['温度',s.temp_mC==null?null:s.temp_mC/1000,s.setTemp_mC/1000,'°C'],['TEC电压',s.tec_mV==null?null:s.tec_mV/1000,null,'V'],['TEC电流',s.tec_uA==null?null:s.tec_uA/1000,null,'mA'],['光功率估算',row.power_est_mW,null,'mW'],['LD两端电压',null,null,'V']]){const e=document.createElement('span');e.textContent=name+' 实际 '+(a==null?'未接入':a.toFixed(4))+' / 设定 '+(v==null?'—':v.toFixed(4))+' '+unit;$('history-values').append(e);}}
+  if(buffer.length>=100)flush();
+ }
+ function init(){chart=makeChart($('history-chart'),live);sessions();setInterval(flush,1000);
+  $('chart-live').onclick=()=>{selected=session?.id;full=false;chart.set(live);chart.live();};
+  $('chart-all').onclick=async()=>{try{selected=session?.id;chart.set(await allRows(selected));full=true;chart.all();}catch(e){fail(e);}};
+  $('history-open').onclick=async()=>{try{selected=$('history-sessions').value;chart.set(await allRows(selected));full=true;chart.all();$('history-info').textContent='查看本机已保存记录；新数据仍继续记录。';}catch(e){fail(e);}};
+  $('history-csv').onclick=csv;$('chart-export').onclick=exportHTML;
+  $('set-rate').onclick=async()=>{try{const hz=await link.send(DFB.CMD.STREAM,Uint8Array.of(Number($('record-rate').value)),true);$('history-info').textContent='板端接受 '+hz+' Hz，实际速率以实收为准。';}catch(e){$('history-info').textContent=e.message;}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+ }
+ root.DfbHistory={push,exportCSV:csv,disconnect(){flush();session=null;last=null;windowTimes=[];},rate(hz){$('history-info').textContent='板端接受 '+hz+' Hz；等待原始监测数据。';},flush};
+ init();
+})(window);
+
+'use strict';
+const $ = id => document.getElementById(id);
+const guardNames = ['LD过流','LD电源欠压','LD电源过压','整板电子保险丝','TEC温度窗口','TEC电流窗口','TEC电压窗口','TEC供电窗口','TEC降压电源','TEC温度跟踪','LD总保护','TEC总保护'];
+const faultText = ['LD过流：排除原因后按板上SW1，再人工启动。','LD电源欠压：检查电源。','LD电源过压：检查电源。','电子保险丝故障：排除原因后重新上电。','测温越界：检查NTC。','TEC电流越界。','TEC电压越界。','TEC供电异常。','TEC降压异常。','温度跟踪异常：检查散热及NTC。','LD总保护未满足。','TEC总保护未满足。'];
+function faultDescription(mask) { const a = faultText.filter((_,i)=>mask & (1<<i)); for(const [bit,text] of [[16,'ADC初始化失败，检查后重新上电。'],[17,'启动或联锁失败，检查保护和负载。'],[18,'串口故障，检查后重新上电。'],[19,'采样或NTC异常。'],[20,'DAC通信或电流异常，检查后重新上电。'],[21,'时钟异常。']]) if(mask & (1<<bit)) a.push(text); return a.join(' '); }
+const states = ['待机','温控启动中','温度稳定中','温度已稳定','激光运行中','故障已锁存'];
+let last = null, seen = 0, linked = false, connecting = false, demo = false, busy = 0;
+let demoTimer, demoTransition, deviceName = '', dirtyCurrent = false, dirtyTemp = false, logs = [];
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const supported = !!navigator.bluetooth && window.isSecureContext;
+const link = new DFBBle({
+  state: text => { $('connect').textContent = text; },
+  connected: name => { linked = true; deviceName = name; seen = 0; message('蓝牙已连接，正在读取驱动板状态。'); render(); },
+  disconnected: () => { linked = false; last = null; seen = 0; busy = 0; DfbHistory.disconnect(); dirtyCurrent = dirtyTemp = false; render(); },
+  status: acceptStatus,
+  sample: s => DfbHistory.push(s,false),
+  rate: hz => DfbHistory.rate(hz),
+  error: e => message(e.message || '蓝牙通信异常', 'error')
+});
+function message(text, kind = '') { $('notice').textContent = text; $('notice').className = 'notice ' + kind; }
+function value(id, n, scale, digits) { $(id).textContent = n === null || n === undefined ? '—' : (n / scale).toFixed(digits); }
+function fresh() { return linked && !!last && (demo || Date.now() - seen < 1600); }
+function canControl() { return fresh() && (last.flags & 8) && !last.faults && last.state !== 5 && !busy; }
+function acceptStatus(status) {
+  last = status; seen = Date.now();
+  if (!dirtyCurrent) $('target-current').value = (status.setLd_nA / 1e6).toFixed(6);
+  if (!dirtyTemp) $('target-temp').value = (status.setTemp_mC / 1000).toFixed(3);
+  if(demo)DfbHistory.push({...status,sampleSeq:status.uptime/500,streamHz:2},true);
+  render();
+}
+function render() {
+  const ok = fresh(), age = seen ? (Date.now() - seen) / 1000 : 0;
+  document.body.classList.toggle('stale', linked && !ok); document.body.classList.toggle('demo', demo);
+  if (!connecting) $('connect').textContent = demo ? '结束演示' : linked ? '断开连接' : '连接设备';
+  $('connect').disabled = connecting;
+  $('connection-tag').textContent = demo ? '演示模式 · 模拟数据' : linked ? ok ? '设备已连接' : '等待设备数据' : '尚未连接';
+  $('connection-title').textContent = demo ? '体验控制面板' : linked ? deviceName || 'DFB1550' : '连接你的激光器';
+  $('connection-hint').textContent = demo ? '以下数值仅用于演示，没有连接或控制真实硬件。' : linked ? ok ? '已收到驱动板数据。控制结果以板端状态为准。' : '若持续没有读数，请确认板端已烧录配套的通信程序。' : '给驱动板通电，打开手机蓝牙，然后点击连接。';
+  $('freshness').textContent = ok ? '实时数据 · 2次/秒' : linked ? seen ? `数据已过期 · ${age.toFixed(1)}秒` : '等待板端上报' : '等待连接';
+  const s = last;
+  $('autoboot-state').textContent=!ok?'未读取':(s.flags&16)?(s.flags&32)?'已保存：正在自动启动检查':'已保存：开机自动运行开启':'开机自动运行关闭';
+  $('autoboot-enable').disabled=$('autoboot-disable').disabled=!canControl()||!!(s?.flags&3);
+
+  value('power-estimate', s?.pd_nA == null ? null : s.pd_nA * 10 / 227000, 1, 2);
+  value('ld-current', s?.ld_uA, 1000, 3); value('temperature', s?.temp_mC, 1000, 3);
+  value('tec-voltage', s?.tec_mV, 1000, 3); value('tec-current', s?.tec_uA, 1000, 3); value('pd-current', s?.pd_nA, 1000, 3);
+  for (const [id, field] of [['vin','vin_mV'],['vld','vld_mV'],['vsys','vsys_mV']]) $(id).textContent = s?.[field] == null ? '未配置采样' : (s[field] / 1000).toFixed(3) + ' V';
+  $('ld-mode').textContent = !ok ? '激光状态未知' : (s.flags & 1) ? 'LD驱动已使能' : 'LD驱动已关闭';
+  $('tec-mode').textContent = !ok ? '温控状态未知' : !(s.flags & 2) ? '温控已关闭' : (s.flags & 4) ? '温度已稳定' : '温控运行中';
+  $('run-state').textContent = ok ? states[s.state] : '状态未知';
+  $('current-accepted').textContent = s ? `板端设定：${(s.setLd_nA / 1e6).toFixed(6)} mA` : '板端设定：—';
+  $('temp-accepted').textContent = s ? `板端设定：${(s.setTemp_mC / 1000).toFixed(3)} °C` : '板端设定：—';
+  $('permission').textContent = !ok ? '尚未授权' : (s.flags & 8) ? '板端已授权' : '等待板上确认';
+  $('run-hint').textContent = !linked ? '连接后按“启动温控”，待温度稳定后再请求出光。' : !ok ? '没有新鲜设备数据，调节和启动已暂停。' : s.faults || s.state === 5 ? '保护已动作。先检查板上故障，按本机流程复位；重新连接不会清除故障。' : !(s.flags & 8) ? '请在LD关闭时长按板上激光键2秒，授予本次远控权限。' : !(s.flags & 2) ? '先启动温控，等待温度稳定。' : !(s.flags & 4) ? '正在稳温，请等待；暂不能请求出光。' : '温度已稳定，可以请求出光。';
+  const allowed = !!canControl();
+  for (const b of document.querySelectorAll('[data-step], #target-current, #target-temp, #apply-current, #apply-temp')) b.disabled = !allowed;
+  $('start-tec').disabled = !allowed || !!(s?.flags & 2);
+  $('start-ld').disabled = !allowed || !(s?.flags & 2) || !(s?.flags & 4) || !!(s?.flags & 1);
+  $('stop-ld').disabled = !linked; $('stop-all').disabled = !linked;
+  $('download-log').disabled = !logs.length;
+  $('demo-toggle').textContent = demo ? '返回真实连接' : '先看演示';
+  if (s) {
+    $('target-current').min = (s.ldMin_uA / 1000).toString(); $('target-current').max = (s.ldMax_uA / 1000).toString();
+    $('target-temp').min = (s.tempMin_mC / 1000).toString(); $('target-temp').max = (s.tempMax_mC / 1000).toString();
+  }
+  $('fault-summary').textContent = !ok ? '等待设备上报' : s.faults ? '存在故障' : '无锁存故障';
+  const guards = $('guard-list'); guards.replaceChildren();
+  if (!ok) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = '连接后显示各项硬件保护状态。'; guards.append(p); }
+  else guardNames.forEach((name, i) => {
+    const relevant = i < 5 || i === 10 || !!(s.flags & 2), normal = !!(s.guards & (1 << i)), div = document.createElement('div'), text = document.createElement('span'), b = document.createElement('b');
+    div.className = 'guard' + (!relevant || normal ? '' : ' bad'); text.textContent = name; b.textContent = !relevant ? '温控未启动' : normal ? '正常' : '未满足'; div.append(text, b); guards.append(div);
+  });
+  $('fault-detail').hidden = !ok || !s.faults;
+  $('fault-detail').textContent = s?.faults ? faultDescription(s.faults) : '';
+}
+async function connect() {
+  if (demo) return toggleDemo();
+  if (linked) { await link.disconnect(); message('连接已断开。'); return; }
+  if (!supported) { $('help').showModal(); return; }
+  connecting = true; render();
+  try { await link.connect(); }
+  catch (e) { message(e.name === 'NotFoundError' ? '没有选择设备。确认驱动板已通电，再点连接。' : e.message || '连接失败，请重试。', 'warning'); }
+  finally { connecting = false; render(); }
+}
+function checkedInteger(text, scale, min, max) {
+  if (!text.trim()) throw new Error('请填写目标值。');
+  const n = Number(text), scaled = Math.round(n * scale);
+  if (!Number.isFinite(n) || !Number.isSafeInteger(scaled) || scaled < min || scaled > max) throw new Error(`设定超出设备允许范围：${min/scale}～${max/scale}。`);
+  return scaled;
+}
+async function action(command, payload, label, bypass = false) {
+  if (!linked || (!bypass && !canControl())) { message('请连接设备并完成板上授权。', 'warning'); return; }
+  busy++; render(); message(`正在${label}，等待板端确认。`);
+  try {
+    const accepted = demo ? await demoCommand(command, payload) : await link.send(command, payload, true);
+    if (command === DFB.CMD.SET_LD) { dirtyCurrent = false; $('target-current').value = (accepted / 1e6).toFixed(6); }
+    if (command === DFB.CMD.SET_TEMP) { dirtyTemp = false; $('target-temp').value = (accepted / 1000).toFixed(3); }
+    message(`${label}请求已被板端接受，请查看实际运行状态。`);
+    if (!demo && linked) await link.send(DFB.CMD.STATUS);
+  } catch (e) { message(e.message || '操作未被确认', 'error'); }
+  finally { busy = Math.max(0,busy-1); render(); }
+}
+$('connect').addEventListener('click', connect);
+$('target-current').addEventListener('input', () => { dirtyCurrent = true; });
+$('target-temp').addEventListener('input', () => { dirtyTemp = true; });
+$('apply-current').addEventListener('click', () => {
+  try { if (!last) return; const n = checkedInteger($('target-current').value, 1e6, last.ldMin_uA * 1000, last.ldMax_uA * 1000); action(DFB.CMD.SET_LD, DFB.integer(n), '应用电流'); }
+  catch (e) { message(e.message, 'warning'); }
+});
+$('apply-temp').addEventListener('click', () => {
+  try { if (!last) return; const n = checkedInteger($('target-temp').value, 1000, last.tempMin_mC, last.tempMax_mC); action(DFB.CMD.SET_TEMP, DFB.integer(n, true), '应用温度'); }
+  catch (e) { message(e.message, 'warning'); }
+});
+for (const b of document.querySelectorAll('[data-step]')) b.addEventListener('click', () => {
+  if (!canControl()) return;
+  const [kind, sign] = b.dataset.step.split(':'), current = kind === 'current';
+  const input = $(current ? 'target-current' : 'target-temp'), increment = current ? Number($('current-step').value) : .001;
+  const number = Number(input.value) + Number(sign) * increment;
+  if (!Number.isFinite(number) || number < Number(input.min) - 1e-10 || number > Number(input.max) + 1e-10) return;
+  input.value = number.toFixed(current ? 6 : 3); if (current) dirtyCurrent = true; else dirtyTemp = true;
+});
+$('start-tec').addEventListener('click', () => action(DFB.CMD.START_TEC, new Uint8Array(), '启动温控'));
+$('start-ld').addEventListener('click', () => action(DFB.CMD.START_LD, new Uint8Array(), '出光'));
+$('stop-ld').addEventListener('click', () => action(DFB.CMD.STOP, Uint8Array.of(0), '停止出光', true));
+$('stop-all').addEventListener('click', () => action(DFB.CMD.STOP, Uint8Array.of(1), '全部停机', true));
+async function copyURL() {
+  const url = location.origin + location.pathname;
+  try { await navigator.clipboard.writeText(url); message('网址已复制。在 Bluefy 中打开一次后，可加入收藏。'); }
+  catch { message('请复制浏览器地址栏中的本页网址。', 'warning'); }
+}
+$('copy-url').addEventListener('click', copyURL); $('help-copy').addEventListener('click', copyURL);
+$('help-open').addEventListener('click', () => $('help').showModal()); $('help-close').addEventListener('click', () => $('help').close());
+if (!supported) {
+  $('browser-guide').hidden = false;
+  $('browser-hint').textContent = isIOS ? 'iPhone：首次安装 Bluefy，用它打开本页，即可使用蓝牙。Safari 无法直接连接。' : '当前浏览器不支持网页蓝牙。安卓请用 Chrome；电脑请用支持蓝牙的 Chrome 或 Edge，并打开 HTTPS 正式网址。';
+  $('bluefy-download').hidden = !isIOS;
+}
+$('download-log').addEventListener('click', () => DfbHistory.exportCSV());
+async function toggleDemo() {
+  if (connecting || busy) return;
+  clearInterval(demoTimer); clearTimeout(demoTransition);
+  if (demo) { demo = false; linked = false; last = null; seen = 0; logs = []; message('已退出演示。连接真实驱动板后才会显示设备数据。'); render(); return; }
+  await link.disconnect(); demo = true; linked = true; deviceName = '模拟设备'; logs = [];
+  last = { uptime:0,state:0,flags:8,validMask:31,ld_uA:0,temp_mC:25000,tec_mV:0,tec_uA:0,pd_nA:0,vin_mV:null,vld_mV:null,vsys_mV:null,setLd_nA:39230000,setTemp_mC:25000,faults:0,guards:4095,ldMin_uA:24000,ldMax_uA:70000,tempMin_mC:18000,tempMax_mC:35000 };
+  dirtyCurrent = dirtyTemp = false; acceptStatus({...last}); message('演示模式：所有数值均为模拟，不会向真实设备发送指令。', 'warning');
+  demoTimer = setInterval(() => {
+    if (!demo) return;
+    const s = {...last}; s.uptime += 500;
+    s.ld_uA = (s.flags & 1) ? Math.round(s.setLd_nA / 1000) : 0;
+    s.temp_mC = s.setTemp_mC; s.tec_mV = (s.flags & 2) ? -150 : 0; s.tec_uA = (s.flags & 2) ? 80000 : 0; s.pd_nA = (s.flags & 1) ? 227000 : 0;
+    acceptStatus(s);
+  }, 500);
+}
+async function demoCommand(command, payload) {
+  await new Promise(resolve => setTimeout(resolve, 180));
+  if (!demo) throw new Error('演示已结束');
+  const d = new DataView(payload.buffer, payload.byteOffset, payload.byteLength); let v = 0;
+  if (command === DFB.CMD.PROFILE) {if(last.flags&3)throw new Error("请先全部停机");if(payload[0])last.flags|=16;else last.flags&=~16;v=payload[0];}
+  if (command === DFB.CMD.SET_LD) last.setLd_nA = v = d.getUint32(0, true);
+  if (command === DFB.CMD.SET_TEMP) last.setTemp_mC = v = d.getInt32(0, true);
+  if (command === DFB.CMD.START_TEC) { last.flags |= 2; last.state = 2; demoTransition = setTimeout(() => { if (demo && (last.flags & 2)) { last.flags |= 4; last.state = 3; } }, 2500); }
+  if (command === DFB.CMD.START_LD) { if (!(last.flags & 4)) throw new Error('请先等待温度稳定'); last.flags |= 1; last.state = 4; }
+  if (command === DFB.CMD.STOP) { last.flags &= ~1; if (payload[0] === 1) { last.flags &= ~6; last.state = 0; clearTimeout(demoTransition); } else last.state = (last.flags & 4) ? 3 : 0; }
+  acceptStatus({...last}); return v;
+}
+$('demo-toggle').addEventListener('click', toggleDemo);
+document.addEventListener('visibilitychange', () => { if (document.hidden && !demo && linked) link.disconnect(); });
+window.addEventListener('pagehide', () => { if (!demo) link.disconnect(); });
+setInterval(render, 400);
+render();
+
+
+$('autoboot-enable').onclick=()=>{if(confirm('确认保存当前电流和温度，并允许以后正常上电无需操作就自动出光？请确保光路和负载已准备好。'))action(DFB.CMD.PROFILE,Uint8Array.of(1),'保存开机自动运行');};
+$('autoboot-disable').onclick=()=>action(DFB.CMD.PROFILE,Uint8Array.of(0),'关闭开机自动运行');
+</script></body></html>
