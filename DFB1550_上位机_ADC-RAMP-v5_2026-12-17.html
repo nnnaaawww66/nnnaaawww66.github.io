@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#142a33"><meta name="description" content="DFB1550 激光驱动板的本地蓝牙监测与控制面板。">
+ <title>DFB1550 · ADC-RAMP-v5</title>
+ 
+ 
+<style>:root{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#142a33;background:#f3f6f7;font-size:16px;line-height:1.55;color-scheme:light;--blue:#155b87;--border:#d9e2e6;--muted:#576d78;--dark:#142a33}*{box-sizing:border-box}body{margin:0}main{max-width:1160px;margin:auto;padding:20px 24px 30px}button,input,select{font:inherit}button,.button{min-height:44px;border:1px solid #aabdc6;border-radius:8px;padding:10px 17px;background:white;color:var(--dark);cursor:pointer;font-weight:600;transition:background .15s}button:hover:not(:disabled){background:#eef4f7}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #548fc0;outline-offset:3px}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover:not(:disabled){background:#0f466b}.danger{color:#a22b26;border-color:#d8a6a2;background:#fff5f4}.quiet{background:transparent;border-color:transparent;color:var(--muted);font-size:.875rem;padding:8px}.button{text-decoration:none;display:inline-flex;align-items:center}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 22px}.brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none}.brand strong{display:block;font-size:1.125rem;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:.875rem}h1,h2,p{margin:0}h1{font-size:clamp(1.6rem,4vw,2rem);line-height:1.3;margin:10px 0 9px}h2{font-size:1.125rem;font-weight:650}.connection{display:grid;grid-template-columns:1fr auto;gap:20px;padding:26px 30px;background:var(--dark);color:white;border-radius:14px}.connection p{color:#c1d2dc;font-size:1rem;max-width:700px}.connection>.primary{align-self:center;min-width:150px;min-height:54px;font-size:1.05rem;background:#f7fafb;color:var(--dark);border-color:white}.connection>.primary:hover:not(:disabled){background:#dae9ef}.tag{display:inline-block;border:1px solid #7793a4;border-radius:5px;padding:3px 8px;font-size:.875rem}.notice{border-left:3px solid #789aaa;padding:11px 14px;margin:15px 0 20px;color:#3e5966;background:#eaf0f3;font-size:.9375rem}.notice.warning{border-color:#b67616;background:#fff4df;color:#754500}.notice.error{border-color:#b53c33;background:#fff0ee;color:#8c2821}.dashboard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:22px}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:19px}.muted{font-size:.875rem;color:var(--muted)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:21px 17px}.metric>span{color:var(--muted);font-size:.875rem}.metric>div{display:flex;align-items:baseline;gap:7px}.metric strong{font-size:1.45rem;line-height:1.5;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-weight:600}.metric.major strong{font-size:clamp(1.9rem,4vw,2.5rem)}.metric small{font-size:.9rem;color:var(--muted)}.metric p{font-size:.875rem;color:var(--muted)}.metric .unavailable{font-size:1rem;margin-top:9px;color:var(--muted);font-weight:400}.rails{margin-top:24px;border-top:1px solid var(--border);padding-top:14px;display:flex;gap:14px;flex-wrap:wrap;font-size:.875rem;color:var(--muted)}.rails b{font-weight:500;margin-left:5px}.setting+.setting{border-top:1px solid var(--border);margin-top:20px;padding-top:18px}.setting>label{display:block;font-weight:600;margin-bottom:8px}.setting label small{font-size:.875rem;font-weight:400;color:var(--muted);margin-left:5px}.stepper{display:flex;gap:8px}.stepper button{width:46px;padding:7px;font-size:1.25rem}.stepper input{min-width:0;width:100%;background:#f8fafb;border:1px solid #bccbd2;border-radius:7px;padding:10px 12px;font-size:1.15rem;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{appearance:none}.setting p{margin:7px 0;color:var(--muted);font-size:.875rem}.setting .step-label{display:flex;align-items:center;gap:10px;font-size:.875rem;color:var(--muted);font-weight:400;margin:10px 0}.step-label select{min-width:0;flex:1;max-width:240px;border:1px solid #c6d2d8;border-radius:5px;background:white;padding:7px 26px 7px 8px;font-size:.875rem}.apply{width:100%;margin-top:6px;background:#f0f6f9;color:#124f75;border-color:#bfd2df}.control-note{font-size:.875rem;color:var(--muted);margin-top:14px}.run{grid-column:1 / -1}.run>p{color:var(--muted);margin-bottom:16px}.run-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.protection{grid-column:1/-1}.guards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.guard{border:1px solid var(--border);border-radius:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.875rem}.guard b{font-weight:500;color:#306444}.guard.bad{border-color:#d4a6a1;background:#fff5f4}.guard.bad b{color:#a22b26}#fault-detail{margin-top:15px;color:#9c2f26;font-size:.9375rem}footer{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:22px 0 0;font-size:.875rem;color:var(--muted)}.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.browser-guide{grid-column:1/-1;border-top:1px solid #446170;padding-top:15px}.browser-guide .inline{margin-top:12px}.browser-guide button{color:#e5eef3;background:transparent;border-color:#7793a4}.browser-guide a{background:#f7fafb;color:var(--dark)}dialog{width:min(94vw,540px);max-height:88vh;overflow:auto;border:1px solid #aebec6;border-radius:12px;padding:24px;color:var(--dark)}dialog::backdrop{background:#142a3380}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}dialog li{margin:10px 0}dialog p{margin:15px 0;font-size:.9375rem;color:var(--muted)}body.stale .metrics strong{color:#758791}body.demo .connection{background:#54421b}body.demo .notice{border-color:#b67616;background:#fff4df;color:#754500}[hidden]{display:none!important}@media(max-width:760px){main{padding:16px 14px 24px}.connection{padding:21px;grid-template-columns:1fr;gap:17px}.connection>.primary{width:100%;min-height:50px}.dashboard{grid-template-columns:1fr;gap:14px}.panel{padding:18px}.run,.protection{grid-column:auto}.run-actions{grid-template-columns:1fr 1fr}.guards{grid-template-columns:1fr 1fr}footer{align-items:flex-start;flex-direction:column}.section-head{gap:8px}.metrics{gap:20px 12px}.top{margin-bottom:17px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27m1 1 5 5 5-5%27 fill=%27none%27 stroke=%27%23576d78%27 stroke-width=%271.5%27/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important}
+
+.history{margin-top:24px}.history-tools{flex-wrap:wrap}.history select{max-width:100%;padding:8px}.history canvas{display:block;width:100%;height:720px;touch-action:none;border:1px solid #aebdcb;border-radius:8px}.history-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}.history-values span{padding:8px;background:#f1f5f9;border-radius:6px;font-size:13px}#history-info.error{color:#b91c1c} @media(max-width:600px){.history canvas{height:800px}.history-tools button{font-size:12px}}
+
+.run-actions{grid-template-columns:repeat(3,1fr)} @media(max-width:760px){.run-actions{grid-template-columns:1fr 1fr}}
+
+/* Explicit pages: no swipe navigation. Charts retain their own horizontal pan. */
+main{max-width:1240px;padding:14px 20px 22px}.top{margin-bottom:12px}
+.connection{padding:15px 20px;gap:14px}.connection h1{font-size:1.4rem;margin:5px 0}.connection>.primary{min-height:44px}
+.notice{margin:10px 0 14px;padding:9px 12px}.dashboard{gap:14px}.panel{padding:17px}.section-head{margin-bottom:12px}
+.metrics{gap:12px 16px}.rails{margin-top:14px;padding-top:10px}.run-actions{gap:12px}.setting+.setting{margin-top:14px;padding-top:14px}
+.page-tabs{display:flex;gap:12px;margin:14px 0}.page-tabs button{min-width:150px}
+.page-tabs [aria-selected="true"]{color:white;background:#155b87;border-color:#155b87}
+.history{margin-top:0}.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.chart-card{min-width:0;border:1px solid #c1cfd8;border-radius:9px;background:white;padding:10px}
+.chart-card h3{font-size:15px;margin:0 0 5px;line-height:1.5}
+.history .chart-card canvas{width:100%;height:auto;aspect-ratio:10/7;display:block;touch-action:pan-y;border:none;border-radius:0}
+.history-tools{gap:10px;margin:10px 0}.history-values{font-variant-numeric:tabular-nums}
+details{margin-top:12px;font-size:.85rem;color:#576d78}#adc-detail{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.chart-grid{grid-template-columns:1fr}.page-tabs button{flex:1;min-width:0}.panel{padding:14px}.connection{padding:14px}.run-actions{gap:10px}main{padding:12px}}
+
+.autoboot{grid-column:1/-1}.autoboot button{margin:10px 10px 0 0}
+</style></head>
+<body>
+ <main>
+  <header class="top"><a class="brand" href="#" aria-label="DFB1550 首页"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxNDJhMzMiLz48cGF0aCBkPSJNMTUgMjBoMTd2MjRIMTV6IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0zNiAzMmgxN00zOSAyNGwxMC01TTM5IDQwbDEwIDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhkYzVlNyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4K" width="38" height="38" alt=""><span><strong>DFB1550</strong><small>激光器控制面板</small></span></a><button id="help-open" class="quiet">使用帮助</button></header>
+  <section class="connection" aria-labelledby="connection-title">
+   <div><span id="connection-tag" class="tag">尚未连接</span><h1 id="connection-title">连接你的激光器</h1><p id="connection-hint">给驱动板通电，打开手机蓝牙，然后点击连接。</p></div>
+   <button id="connect" class="primary">连接设备</button>
+   <div id="browser-guide" class="browser-guide" hidden><p id="browser-hint"></p><div class="inline"><a class="button" href="https://apps.apple.com/cn/app/bluefy-web-ble-browser/id1492822055" id="bluefy-download">安装 Bluefy</a><button id="copy-url">复制本页网址</button></div></div>
+  </section>
+  <p id="build-version" class="muted">配套版本：ADC-RAMP-v5 · 2026-12-17</p>
+  <div id="notice" class="notice" role="status">连接后显示板端实际数据。当前没有设备读数。</div>
+  <nav class="page-tabs" aria-label="控制页面">
+<button id="tab-control" role="tab" aria-selected="true" aria-controls="page-control">控制与状态</button>
+<button id="tab-charts" role="tab" aria-selected="false" aria-controls="page-charts">全部波形</button></nav>
+<section id="page-control" role="tabpanel"><div class="dashboard">
+   <section class="measure panel" aria-labelledby="measure-title">
+    <div class="section-head"><h2 id="measure-title">当前运行</h2><span id="freshness" class="muted">等待连接</span></div>
+    <div class="metrics">
+     <div class="metric major"><span>LD 实际电流</span><div><strong id="ld-current">—</strong><small>mA</small></div><p id="ld-mode">激光状态未知</p></div>
+     <div class="metric major"><span>激光器温度</span><div><strong id="temperature">—</strong><small>°C</small></div><p id="tec-mode">温控状态未知</p></div>
+     <div class="metric"><span>TEC 电压</span><div><strong id="tec-voltage">—</strong><small>V</small></div></div>
+     <div class="metric"><span>TEC 电流</span><div><strong id="tec-current">—</strong><small>mA</small></div></div>
+     <div class="metric"><span>监测 PD 电流</span><div><strong id="pd-current">—</strong><small>µA</small></div></div>
+     <div class="metric"><span>光功率（按样品PD比例估算）</span><div><strong id="power-estimate">—</strong><small>mW</small></div></div><div class="metric"><span>光纤输出波长</span><div><strong class="unavailable">未接波长计</strong></div></div>
+    </div>
+    <div class="rails"><span>输入电压 <b id="vin">未配置采样</b></span><span>LD 电源 <b id="vld">未配置采样</b></span><span>数字电源 <b id="vsys">未配置采样</b></span></div>
+   </section>
+   <section class="control panel" aria-labelledby="control-title">
+    <div class="section-head"><h2 id="control-title">调节设定</h2><span id="permission" class="muted">尚未授权</span></div>
+    <div class="setting"><label for="target-current">LD 目标电流 <small>mA</small></label><div class="stepper"><button data-step="current:-1" aria-label="减小目标电流" disabled>−</button><input id="target-current" inputmode="decimal" type="number" value="39.230000" step="0.000060" disabled><button data-step="current:1" aria-label="增大目标电流" disabled>＋</button></div><p id="current-accepted">板端设定：—</p><label class="step-label" for="current-step">每次调整<select id="current-step"><option value="0.00006">0.000060 mA（60 nA）</option><option value="0.001">0.001 mA</option><option value="0.01">0.01 mA</option><option value="0.1">0.1 mA</option></select></label><button id="apply-current" class="apply" disabled>应用电流</button></div>
+    <div class="setting"><label for="target-temp">目标温度 <small>°C</small></label><div class="stepper"><button data-step="temp:-1" aria-label="降低目标温度" disabled>−</button><input id="target-temp" inputmode="decimal" type="number" value="25.000" step="0.001" disabled><button data-step="temp:1" aria-label="提高目标温度" disabled>＋</button></div><p id="temp-accepted">板端设定：—</p><p id="temp-applied">过渡目标：—</p><button id="apply-temp" class="apply" disabled>应用温度</button></div>
+    <p class="control-note">设定以板端确认值为准；细调步幅不代表测量精度。</p>
+   </section>
+   <section class="run panel" aria-labelledby="run-title"><div class="section-head"><h2 id="run-title">运行控制</h2><span id="run-state" class="tag">未连接</span></div><p id="run-hint">可提前按激光启动，条件满足后自动执行，无需再次确认。</p><div class="run-actions"><button id="start-all" class="primary" disabled>一键启动温控＋激光</button><button id="start-tec" disabled>启动温控</button><button id="start-ld" class="primary" disabled>激光启动</button><button id="stop-ld" class="danger" disabled>停止出光</button><button id="stop-all" disabled>全部停机</button><button id="clear-fault" disabled>复位已恢复的故障</button></div></section>
+   <section class="panel autoboot"><h2>开机自动运行</h2><p id="autoboot-state">等待读取配置状态</p><p>保存后，普通上电自动调温并等待出光条件。故障后需人工处理。</p><button id="autoboot-enable">保存当前设定并启用自动运行</button><button id="autoboot-disable">关闭开机自动运行</button></section>
+   <section class="protection panel" aria-labelledby="protection-title"><div class="section-head"><h2 id="protection-title">保护状态</h2><span id="fault-summary" class="muted">等待设备上报</span></div><div id="guard-list" class="guards"><p class="muted">连接后显示各项硬件保护状态。</p></div><div id="thermal-detail" class="notice error" hidden></div><div id="fault-detail" hidden></div><details><summary>采样诊断</summary><p id="adc-detail">等待设备数据</p></details></section>
+  </div>
+
+  </section><section id="page-charts" role="tabpanel" hidden><section class="panel history" aria-label="连续记录">
+   <div class="section-head"><h2>连续波形</h2><span id="history-rate">等待采样</span></div>
+   <p class="muted">每窗20秒 · 横向拖动查看历史 · 实线为实时值，虚线为目标值。</p>
+   <div class="inline history-tools"><label>记录速率 <select id="record-rate"><option>2</option><option>5</option><option>10</option><option>20</option><option selected>50</option></select> Hz</label><button id="set-rate">应用速率</button><button id="chart-back">← 前20秒</button><button id="chart-live">跟随实时</button><button id="chart-forward">后20秒 →</button><button id="chart-all">载入全部历史</button><button id="chart-export">导出可缩放曲线 HTML</button><button id="history-csv">导出完整CSV</button></div>
+   <div class="inline"><select id="history-sessions" aria-label="已保存记录"></select><button id="history-open">查看已保存记录</button></div>
+   <p id="history-info" role="status">连接后自动记录到本机浏览器。页面后台、断连、关机期间无法记录；请及时导出备份。</p>
+   <div id="history-chart"></div><div id="history-values" class="history-values"></div>
+  </section>
+  </section><footer><span>手机与设备直接通过蓝牙通信，读数不上传服务器。</span><div class="inline"><button id="demo-toggle" class="quiet">先看演示</button><button id="download-log" class="quiet" disabled>导出本次记录</button></div></footer>
+ </main>
+ <dialog id="help"><div class="dialog-head"><h2>开始使用</h2><button id="help-close" aria-label="关闭帮助">关闭</button></div><ol><li>给板子通电，手机打开蓝牙。</li><li>安卓用 Chrome；iPhone 用 Bluefy 打开本页。</li><li>点“连接设备”，选择你的 BT311 或 DFB 设备。</li><li>点击一键启动，或分别点击温控和激光启动；不需要操作板上授权键。</li></ol><p>蓝牙已连上但没有参数？板端需要烧录与本面板配套的通信固件。此页面不会自动读取任意串口文字，也不会自动推算未采样的电源或波长。</p><p>断开网页后板子继续按最后的运行指令工作。需要停止时先点击全部停机；硬件联锁独立有效。</p><button id="help-copy" class="apply">复制控制页网址</button></dialog>
+<script>(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DFB = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const CMD = Object.freeze({ STATUS: 1, STOP: 2, SET_LD: 16, SET_TEMP: 17, START_TEC: 32, START_LD: 33, START_SYSTEM: 34, CLEAR: 35, HEARTBEAT: 49, STREAM: 50, PROFILE: 51 });
+  const ACK = 128, STATUS = 129, MAX = 96;
+  function crc16(bytes) {
+    let crc = 65535;
+    for (const b of bytes) {
+      crc ^= b << 8;
+      for (let i = 0; i < 8; i++) crc = ((crc << 1) ^ ((crc & 32768) ? 4129 : 0)) & 65535;
+    }
+    return crc;
+  }
+  function encode(type, seq, payload = new Uint8Array()) {
+    if (!(payload instanceof Uint8Array) || payload.length > MAX) throw new Error('Invalid payload');
+    const b = new Uint8Array(9 + payload.length), d = new DataView(b.buffer);
+    b.set([165, 90, 1, type, seq & 255, (seq >> 8) & 255, payload.length]);
+    b.set(payload, 7); d.setUint16(b.length - 2, crc16(b.subarray(2, b.length - 2)), true);
+    return b;
+  }
+  function integer(value, signed = false) {
+    if (!Number.isInteger(value) || value < (signed ? -2147483648 : 0) || value > (signed ? 2147483647 : 4294967295)) throw new Error('Invalid integer');
+    const b = new Uint8Array(4), d = new DataView(b.buffer);
+    if (signed) d.setInt32(0, value, true); else d.setUint32(0, value, true);
+    return b;
+  }
+  class Parser {
+    constructor(onFrame) { this.onFrame = onFrame; this.buffer = []; this.badCrc = 0; }
+    reset() { this.buffer = []; }
+    push(bytes) {
+      for (const byte of bytes) {
+        this.buffer.push(byte);
+        while (this.buffer.length >= 2) {
+          if (this.buffer[0] !== 165 || this.buffer[1] !== 90) { this.buffer.shift(); continue; }
+          if (this.buffer.length < 7) break;
+          if (this.buffer[2] !== 1 || this.buffer[6] > MAX) { this.buffer.shift(); continue; }
+          const size = 9 + this.buffer[6];
+          if (this.buffer.length < size) break;
+          const b = Uint8Array.from(this.buffer.slice(0, size));
+          const checksum = b[size - 2] | (b[size - 1] << 8);
+          if (crc16(b.subarray(2, size - 2)) !== checksum) { this.badCrc++; this.buffer.shift(); continue; }
+          this.buffer.splice(0, size);
+          this.onFrame({ type: b[3], seq: b[4] | (b[5] << 8), payload: b.slice(7, size - 2) });
+        }
+      }
+    }
+  }
+  function status(payload) {
+    if (payload.length !== 67) throw new Error('Unsupported status length');
+    const d = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    const u16 = i => d.getUint16(i, true), u32 = i => d.getUint32(i, true), i32 = i => d.getInt32(i, true);
+    const v = u16(7), valid = (bit, value) => (v & (1 << bit)) ? value : null;
+    const s = { uptime: u32(0), state: d.getUint8(4), flags: u16(5), validMask: v,
+      ld_uA: valid(0, u32(9)), temp_mC: valid(1, i32(13)), tec_mV: valid(2, i32(17)), tec_uA: valid(3, i32(21)),
+      pd_nA: valid(4, u32(25)), vin_mV: valid(5, u16(29)), vld_mV: valid(6, u16(31)), vsys_mV: valid(7, u16(33)),
+      setLd_nA: u32(35), setTemp_mC: i32(39), faults: u32(43), guards: u32(47),
+      ldMin_uA: u32(51), ldMax_uA: u32(55), tempMin_mC: i32(59), tempMax_mC: i32(63) };
+    if (s.state > 5 || s.ldMin_uA > s.ldMax_uA || s.ldMax_uA > 70000 || s.tempMin_mC > s.tempMax_mC || s.tempMin_mC < -40000 || s.tempMax_mC > 85000) throw new Error('Invalid board limits');
+    return s;
+  }
+  function telemetry(payload) {
+    if(payload.length!==49&&payload.length!==53)throw new Error('Unsupported telemetry');
+    const d=new DataView(payload.buffer,payload.byteOffset,payload.byteLength), v=d.getUint16(8,true);
+    const u=i=>d.getUint32(i,true),n=i=>d.getInt32(i,true), ok=(bit,x)=>v&(1<<bit)?x:null;
+    return {sampleSeq:u(0),uptime:u(4),validMask:v,ld_uA:ok(0,u(10)),temp_mC:ok(1,n(14)),tec_mV:ok(2,n(18)),tec_uA:ok(3,n(22)),pd_nA:ok(4,u(26)),setLd_nA:u(30),setTemp_mC:n(34),faults:u(38),guards:u(42),flags:d.getUint16(46,true),streamHz:d.getUint8(48),ld_mV:null,appliedTemp_mC:payload.length===53?n(49):null};
+  }
+  function adcDiagnostic(payload){
+    if(payload.length!==24)throw new Error('Unsupported ADC diagnostic');
+    const d=new DataView(payload.buffer,payload.byteOffset,payload.byteLength);
+    return {appliedTemp_mC:d.getInt32(0,true),temp_uV:d.getUint32(4,true),vdda1_uV:d.getUint32(8,true),vdda5_uV:d.getUint32(12,true),ref1:d.getUint16(16,true),ref5:d.getUint16(18,true),age:d.getUint32(20,true)};
+  }
+  function thermalDiagnostic(payload) {
+    if(payload.length!==20)throw new Error('Unsupported temperature diagnostic');
+    const d=new DataView(payload.buffer,payload.byteOffset,payload.byteLength);
+    return {reason:d.getUint32(0,true),ms:d.getUint32(4,true),temp:d.getInt32(8,true),set:d.getInt32(12,true),age:d.getUint32(16,true)};
+  }
+  function thermalDescription(t) {
+    if(!t)return '温度故障快照尚未收到；当前温度不代表触发时温度。';
+    const r=t.reason>>>0,a=[];
+    if(r&0x10000000)a.push('NTC绝对温度窗口：TEC_TEMP_OK=0，U18报越界；该线合并上下门限，不能单独分辨NTC电压偏高或偏低。');
+    if(r&0x04000000)a.push('故障快照：TRACK=0，U14外部跟踪窗口未通过。该线合并上下越界，无法仅凭它判定偏高或偏低。');
+    if(r&0x08000000)a.push('8834锁温丢失：TMPGD_N=1。这个信号不能单独给出温度偏高或偏低。');
+    if(r&0x01000000)a.push('ADC温度高于软件运行上限。');
+    if(r&0x02000000)a.push('ADC温度低于软件运行下限。');
+    const delta=(t.temp-t.set)/1000;
+    a.push(`故障时最近采样 ${(t.temp/1000).toFixed(3)}°C / 设定 ${(t.set/1000).toFixed(3)}°C，${delta>=0?'偏高':'偏低'}${Math.abs(delta).toFixed(3)}°C；允许范围 ${((t.set-500)/1000).toFixed(3)}～${((t.set+500)/1000).toFixed(3)}°C。`);
+    a.push(`触发于上电后 ${(t.ms/1000).toFixed(3)}秒；温度样本早于触发${t.age}ms，不是中断瞬间的同步测量。`);
+    if(Math.abs(delta)<=.5&&(r&0x1c000000))a.push('记录中的ADC未显示超出软件温差窗口；本次来自硬件状态，不能据此认定真实温度过高或过低。');
+    return a.join(' ');
+  }
+  const ldBlockerNames = ['故障已锁存或待处理','尚未请求启动温控','ADC采样未完成有效检查或已过期','温差超过±0.200°C','TEC_TRACK_OK=0：外部温度跟踪未通过','TEC_TMPGD_N=1：ADN8834未报告锁温','TEC_ACT=0：温控使能未成立','LD_GUARD_OK=0：LD总保护未通过','PWR_FLT_N=0：电子保险丝故障','无需连续10秒计时','板端状态尚未就绪'];
+  function ldRejection(mask) { return ldBlockerNames.filter((_,i)=>(mask>>>0)&(1<<i)); }
+  function ldStartReasons(s) {
+    if (!s) return ['尚未收到板端状态'];
+    if (s.flags&1) return [];
+    const a=[];
+    if(s.faults||s.state===5)a.push(ldBlockerNames[0]);
+    if(!(s.flags&2))a.push(ldBlockerNames[6]);
+    if(!(s.guards&(1<<10)))a.push(ldBlockerNames[7]);
+    if(!(s.guards&(1<<3)))a.push(ldBlockerNames[8]);
+    if(s.flags&64){
+      if(!(s.flags&1024))a.push(ldBlockerNames[1]);
+      if(!(s.flags&256))a.push(ldBlockerNames[2]);
+      if(!(s.flags&512))a.push(ldBlockerNames[3]);
+      if(!(s.guards&(1<<9)))a.push(ldBlockerNames[4]);
+      if(!(s.flags&128))a.push(ldBlockerNames[5]);
+      if(!a.length&&!(s.flags&4))a.push('以上条件均通过，正在更新运行状态');
+    }else{
+      if(!(s.guards&(1<<9)))a.push(ldBlockerNames[4]);
+      if(!(s.flags&4))a.push('旧固件未上报TMPGD及具体计时，请使用联锁明确提示版');
+    }
+    return a;
+  }
+  return { adcDiagnostic, thermalDiagnostic, thermalDescription, telemetry, CMD, ACK, STATUS, crc16, encode, integer, Parser, status, MAX, ldRejection, ldStartReasons };
+});
+
+(function (root) {
+  'use strict';
+  const uuid = short => `0000${short}-0000-1000-8000-00805f9b34fb`;
+  const SERVICE = uuid('ffe0'), RX = uuid('ffe1'), TX = uuid('ffe2');
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  class Link {
+    constructor(events = {}) {
+      this.events = events; this.seq = 0; this.generation = 0; this.pending = new Map(); this.queue = Promise.resolve();
+      this.parser = new DFB.Parser(frame => this.frame(frame));
+      this.notify = event => this.parser.push(new Uint8Array(event.target.value.buffer, event.target.value.byteOffset, event.target.value.byteLength));
+      this.dropped = () => this.cleanup();
+    }
+    nextSeq() { this.seq = (this.seq + 1) & 65535; return this.seq; }
+    async connect() {
+      if (!navigator.bluetooth) throw new Error('当前浏览器不能连接蓝牙，请使用页面提示的浏览器。');
+      if (!window.isSecureContext) throw new Error('请使用 HTTPS 正式网址。');
+      await this.disconnect();
+      const generation = this.generation;
+      this.events.state?.('选择设备');
+      const device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'BT311' }, { namePrefix: 'DFB' }, { services: [SERVICE] }], optionalServices: [SERVICE] });
+      if (generation !== this.generation) return;
+      this.device = device; device.addEventListener('gattserverdisconnected', this.dropped);
+      this.events.state?.('正在连接');
+      try {
+        const server = await device.gatt.connect();
+        if (generation !== this.generation) { device.gatt.disconnect(); return; }
+        const service = await server.getPrimaryService(SERVICE);
+        const all = await service.getCharacteristics();
+        this.rx = all.find(c => c.uuid.toLowerCase() === RX && (c.properties.notify || c.properties.indicate));
+        this.tx = all.find(c => c.uuid.toLowerCase() === TX && (c.properties.write || c.properties.writeWithoutResponse));
+        if (!this.rx || !this.tx) throw new Error('BT311 服务或读写通道不匹配，请核对模块配置。');
+        this.rx.addEventListener('characteristicvaluechanged', this.notify);
+        await this.rx.startNotifications();
+        await sleep(150);
+        if (generation !== this.generation) return;
+        this.connected = true; this.events.connected?.(device.name || 'BT311');
+        await this.send(DFB.CMD.STATUS);
+        const hz=await this.send(DFB.CMD.STREAM,Uint8Array.of(50),true);
+        this.events.rate?.(hz);
+        this.timer = setInterval(() => {
+          if (!this.connected || this.busy || this.pending.size) return;
+          this.send(DFB.CMD.STATUS).catch(e => this.events.error?.(e));
+        }, 500);
+        this.heartbeat = setInterval(() => {
+          // Enqueue even while a status write is active; synchronized timers
+          // must not starve the board's keepalive.
+          if (this.connected) this.send(DFB.CMD.HEARTBEAT).catch(() => {});
+        }, 1000);
+      } catch (error) { await this.disconnect(); throw error; }
+    }
+    frame(frame) {
+      if(frame.type===132){
+        try{this.events.adcDiagnostic?.(DFB.adcDiagnostic(frame.payload));}catch(e){this.events.error?.(e);}
+      }else if(frame.type===131){
+        try{this.events.diagnostic?.(DFB.thermalDiagnostic(frame.payload));}catch(e){this.events.error?.(e);}
+      } else if(frame.type===130){
+        try{this.events.sample?.(DFB.telemetry(frame.payload));}catch(e){this.events.error?.(e);}
+      } else if (frame.type === DFB.STATUS) {
+        try { this.events.status?.(DFB.status(frame.payload)); }
+        catch (e) { this.events.error?.(e); }
+      } else if (frame.type === DFB.ACK && frame.payload.length === 6) {
+        const p = this.pending.get(frame.seq);
+        if (!p || frame.payload[0] !== p.command) return;
+        this.pending.delete(frame.seq); clearTimeout(p.timeout);
+        const result = frame.payload[1];
+        const value = new DataView(frame.payload.buffer, frame.payload.byteOffset, frame.payload.byteLength).getInt32(2, true);
+        if (result === 0) p.resolve(value);
+        else if(result===3 && p.command===DFB.CMD.START_LD && (value&0x40000000)){
+          const reasons=DFB.ldRejection(value);
+          p.reject(new Error('出光被板端拒绝：'+(reasons.join('；')||'联锁状态刚发生变化，请重新读取状态')));
+        }else p.reject(new Error(({1:'指令或参数无效',2:'设备拒绝控制，请核对配套固件和连接',3:'保护条件未满足，板端拒绝执行',4:'设定超出板端允许范围',5:'板端忙，请稍后重试',6:'请先停止激光再调整该设定'})[result] || '板端拒绝执行'));
+      }
+    }
+    send(command, payload = new Uint8Array(), acknowledgment = false) {
+      if (!this.connected || !this.tx) return Promise.reject(new Error('蓝牙未连接'));
+      const sequence = acknowledgment ? this.nextSeq() : this.seq, bytes = DFB.encode(command, sequence, payload), generation = this.generation;
+      let waiter, expired = false;
+      if (acknowledgment) waiter = new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => { expired = true; this.pending.delete(sequence); reject(new Error('板端确认超时，结果未知；连接已断开。请核对板端状态。')); this.disconnect(); }, 2500);
+        this.pending.set(sequence, { resolve, reject, timeout, command });
+      });
+      const operation = this.queue.then(async () => {
+        if (expired || generation !== this.generation || !this.connected) throw new Error('连接已结束或指令已过期');
+        this.busy = true;
+        try {
+          for (let i = 0; i < bytes.length; i += 20) {
+            if (expired || generation !== this.generation || !this.connected) throw new Error('连接已结束或指令已过期');
+            const chunk = bytes.slice(i, i + 20);
+            if (this.tx.properties.write && this.tx.writeValueWithResponse) await this.tx.writeValueWithResponse(chunk);
+            else if (this.tx.writeValueWithoutResponse) await this.tx.writeValueWithoutResponse(chunk);
+            else await this.tx.writeValue(chunk);
+            if (i + 20 < bytes.length) await sleep(20);
+          }
+        } finally { this.busy = false; }
+      });
+      this.queue = operation.catch(() => {});
+      if (!acknowledgment) return operation;
+      // Consume any early rejection and return a single promise to the caller.
+      waiter.catch(() => {});
+      return operation.then(() => waiter, error => {
+        const p = this.pending.get(sequence);
+        if (p) { clearTimeout(p.timeout); this.pending.delete(sequence); p.reject(error); }
+        throw error;
+      });
+    }
+    cleanup() {
+      clearInterval(this.timer); clearInterval(this.heartbeat);
+      this.connected = false; this.generation++; this.parser.reset();
+      if (this.rx) this.rx.removeEventListener('characteristicvaluechanged', this.notify);
+      this.rx = null; this.tx = null;
+      for (const p of this.pending.values()) { clearTimeout(p.timeout); p.reject(new Error('连接已断开')); }
+      this.pending.clear(); this.queue = Promise.resolve(); this.events.disconnected?.();
+    }
+    async disconnect() {
+      const device = this.device;
+      if (device) device.removeEventListener('gattserverdisconnected', this.dropped);
+      this.cleanup(); this.device = null;
+      if (device?.gatt?.connected) device.gatt.disconnect();
+    }
+  }
+  root.DFBBle = Link;
+})(window);
+
+/* No network libraries. Stores received samples, never fabricates missing ones. */
+(function(root){
+ 'use strict';
+ const panels=[
+  ['LD电流 · mA',[['ld_uA',.001,'实时','#087f5b'],['setLd_nA',.000001,'目标','#c2410c',true]],[0,69.1]],
+  ['温度 · °C',[['temp_mC',.001,'实时','#1d4ed8'],['setTemp_mC',.001,'最终目标','#c2410c',true],['appliedTemp_mC',.001,'过渡目标','#7c3aed',true]],[15,35.5]],
+  ['TEC电压 · V',[['tec_mV',.001,'实时','#6d28d9']],[-1.54875,1.5625]],
+  ['TEC电流 · mA',[['tec_uA',.001,'实时','#be185d']],[-476.190,529.524]],
+  ['光功率估算 · mW',[['pd_nA',10/227000,'估算','#a16207']],[0,10]],
+  ['LD端电压 · 未接采样',[['ld_mV',.001,'无数据','#64748b']],[0,7.15]]
+ ];
+ function makeChart(host,rows,needHistory=()=>{}){
+  host.className='chart-grid';host.replaceChildren();
+  let data=rows,follow=true,lo=0,hi=20,windowSeconds=20,hover=null,raf=0;
+  const cards=panels.map(([title,series,range])=>{
+   const card=document.createElement('section'),heading=document.createElement('h3'),canvas=document.createElement('canvas');
+   card.className='chart-card';heading.textContent=title;canvas.setAttribute('aria-label',title+'；横向拖动查看历史');
+   canvas.style.aspectRatio='10 / 7';card.append(heading,canvas);host.append(card);
+   return {canvas,ctx:canvas.getContext('2d'),series,range};
+  });
+  function bounds(){return data.length?[data[0].elapsed,data[data.length-1].elapsed]:[0,20];}
+  function clamp(){const [first,last]=bounds();lo=Math.max(0,Math.min(lo,Math.max(0,last-windowSeconds)));hi=lo+windowSeconds;if(lo<first&&first>0)needHistory();}
+  function request(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});}
+  function pan(seconds){follow=false;lo+=seconds;clamp();request();}
+  function draw(){
+   if(follow){hi=Math.max(windowSeconds,bounds()[1]);lo=hi-windowSeconds;}
+   let start=0,end=data.length;while(start<end){const m=(start+end)>>1;if(data[m].elapsed<lo)start=m+1;else end=m;}
+   const visible=[];for(let j=Math.max(0,start-1);j<data.length&&data[j].elapsed<=hi;j++)visible.push(data[j]);
+   for(const {canvas,ctx,series,range}of cards){
+    const w=canvas.clientWidth||480,h=canvas.clientHeight||w*.7,dpr=devicePixelRatio||1;
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+    const padding=(range[1]-range[0])*.1,min=range[0]===0?0:range[0]-padding,max=range[0]===0?range[1]*1.2:range[1]+padding;
+    const left=58,right=12,top=34,bottom=h-30,width=w-left-right,height=bottom-top;
+    ctx.font='11px system-ui';
+    for(let n=0;n<5;n++){
+     const py=top+height*n/4,value=max-(max-min)*n/4;
+     ctx.strokeStyle=n===2?'#91a4b4':'#c6d1dc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w-right,py);ctx.stroke();
+     ctx.fillStyle='#405365';ctx.fillText(value.toFixed(max-min>100?0:2),2,py+4);
+     const px=left+width*n/4;ctx.strokeStyle='#c6d1dc';ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();
+     ctx.fillText((lo+windowSeconds*n/4).toFixed(1)+'s',Math.max(left-5,Math.min(w-42,px-15)),h-9);
+    }
+    let legendX=left;for(const [,,label,color,dash]of series){ctx.fillStyle=color;ctx.fillText((dash?'┄ ':'— ')+label,legendX,14);legendX+=label.length*12+25;}
+    ctx.save();ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();let count=0,outside=false;
+    for(const [key,scale,label,color,dash]of series){
+     ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.setLineDash(dash?[5,4]:[]);ctx.beginPath();let previous=null,bucket=null,plot=[];
+     function emit(){if(!bucket)return;const a=[bucket.first,bucket.min,bucket.max,bucket.last].sort((a,b)=>a.elapsed-b.elapsed);for(const r of [...new Set(a)])plot.push(r);bucket=null;}
+     for(const r of visible){
+      if(r[key]==null||!Number.isFinite(r[key])){emit();plot.push(r);continue;}
+      const x=Math.floor((r.elapsed-lo)/windowSeconds*width);
+      if(!bucket||bucket.x!==x){emit();bucket={x,first:r,last:r,min:r,max:r};}
+      else{bucket.last=r;if(r[key]<bucket.min[key])bucket.min=r;if(r[key]>bucket.max[key])bucket.max=r;}
+     }emit();
+     for(const r of plot){
+      if(r[key]==null||!Number.isFinite(r[key])){previous=null;continue;}count++;
+      const value=r[key]*scale,x=left+(r.elapsed-lo)/windowSeconds*width,y=bottom-(value-min)/(max-min)*height;
+      if(value<min||value>max)outside=true;
+      if(!previous||r.gap||r.elapsed-previous.elapsed>Math.max(.25,3/(r.streamHz||2)))ctx.moveTo(x,y);else ctx.lineTo(x,y);previous=r;
+     }ctx.stroke();ctx.setLineDash([]);
+    }ctx.restore();
+    if(!count){ctx.fillStyle='#64748b';ctx.fillText('未接入采样或此时段无数据',left+8,top+24);}
+    if(outside){ctx.fillStyle='#b91c1c';ctx.fillText('▲ 存在超出量程的样本（导出保留原值）',left,top+14);}
+    if(hover!==null&&hover>=lo&&hover<=hi){const x=left+(hover-lo)/windowSeconds*width;ctx.strokeStyle='#475569';ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();}
+   }
+  }
+  for(const {canvas}of cards){
+   let drag=null;
+   canvas.addEventListener('pointerdown',e=>{if(e.isPrimary===false)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,active:false};});
+   canvas.addEventListener('pointermove',e=>{
+    const width=Math.max(1,canvas.clientWidth-70);
+    if(!drag){hover=lo+Math.max(0,Math.min(1,(e.offsetX-58)/width))*windowSeconds;request();return;}
+    if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.active){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){drag=null;return;}if(Math.abs(dx)<8)return;drag.active=true;canvas.setPointerCapture(e.pointerId);}
+    pan(-dx/width*windowSeconds);drag.x=e.clientX;drag.y=e.clientY;
+   });
+   for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>{drag=null;});
+   canvas.addEventListener('wheel',e=>{if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();pan((e.deltaX||e.deltaY)/Math.max(1,canvas.clientWidth-70)*windowSeconds);}},{passive:false});
+  }
+  new ResizeObserver(request).observe(host);request();
+  return {set(rows){data=rows;request();},live(){windowSeconds=20;follow=true;request();},all(){follow=false;windowSeconds=20;lo=Math.max(0,bounds()[1]-20);hi=lo+20;request();},pan,
+   zoom(factor){const center=(lo+hi)/2;windowSeconds=Math.max(.2,Math.min(3600,windowSeconds*factor));follow=false;lo=center-windowSeconds/2;clamp();request();},redraw:request,
+   view(){return {lo,hi,windowSeconds,follow};}};
+ }
+ const $=id=>document.getElementById(id),live=[],buffer=[];
+ const unsaved=[];
+ let session=null,selected=null,last=null,total=0,missed=0,rate=0,windowTimes=[],dbPromise,queue=Promise.resolve(),diskError='',chart,full=false,lastRepaint=0;
+ function db(){return dbPromise??=(new Promise((resolve,reject)=>{if(!root.indexedDB){reject(new Error('当前浏览器不支持持久记录'));return;}const q=indexedDB.open('DFB1550-records-v1',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('sessions',{keyPath:'id'});d.createObjectStore('chunks',{autoIncrement:true}).createIndex('session','session');};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);}));}
+ async function write(store,value){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction(store,'readwrite');t.objectStore(store).put(value);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
+ async function sessions(){try{const d=await db(),q=d.transaction('sessions').objectStore('sessions').getAll();q.onsuccess=()=>{const select=$('history-sessions'),saved=select.value;select.replaceChildren();for(const v of q.result.reverse()){const o=document.createElement('option');o.value=v.id;o.textContent=v.label;select.append(o);}if(saved)select.value=saved;};}catch(e){fail(e);}}
+ function fail(e){diskError=e?.message||'记录存储失败';$('history-info').className='error';$('history-info').textContent='本机记录失败：'+diskError+'。请立即导出，不能保证后续完整保存。';}
+ function flush(){if(!session||!buffer.length)return queue;const chunk={session:session.id,rows:buffer.splice(0)};queue=queue.then(()=>write('chunks',chunk)).catch(e=>{unsaved.push(chunk);fail(e);});return queue;}
+ async function allRows(id){if(!id)throw new Error('没有记录');await flush();await queue;let saved=[];try{const d=await db();saved=await new Promise((resolve,reject)=>{const q=d.transaction('chunks').objectStore('chunks').index('session').getAll(id);q.onsuccess=()=>resolve(q.result.flatMap(x=>x.rows));q.onerror=()=>reject(q.error);});}catch(e){fail(e);}for(const c of unsaved)if(c.session===id)saved.push(...c.rows);if(session?.id===id)saved.push(...buffer);return saved.sort((a,b)=>a.ordinal-b.ordinal);}
+ function download(name,type,text){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);}
+ async function csv(){try{const rows=await allRows(selected||session?.id);if(!rows.length)throw new Error('没有记录');const fields=['ordinal','time','elapsed','sampleSeq','uptime','gap','streamHz','validMask','ld_uA','setLd_nA','temp_mC','setTemp_mC','appliedTemp_mC','tec_mV','tec_uA','pd_nA','power_est_mW','ld_mV','flags','faults','guards','demo'];download('DFB完整记录.csv','text/csv;charset=utf-8','\ufeff'+fields.join(',')+'\r\n'+rows.map(r=>fields.map(f=>r[f]??'').join(',')).join('\r\n'));}catch(e){fail(e);}}
+ async function exportHTML(){try{const rows=await allRows(selected||session?.id);if(!rows.length)throw new Error('没有记录');const json=JSON.stringify(rows).replace(/</g,'\\u003c');
+  const script='const panels='+JSON.stringify(panels)+';const makeChart='+makeChart.toString()+';const rows='+json+';const c=makeChart(document.getElementById("chart"),rows);c.all();document.getElementById("all").onclick=()=>c.all();document.getElementById("back").onclick=()=>c.pan(-20);document.getElementById("next").onclick=()=>c.pan(20);document.getElementById("zoom-in").onclick=()=>c.zoom(.5);document.getElementById("zoom-out").onclick=()=>c.zoom(2);';
+  download('DFB完整交互曲线.html','text/html;charset=utf-8','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DFB离线完整记录</title><style>body{background:#ffffff;color:#0f172a;font:14px system-ui;margin:20px}.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.chart-card{padding:10px;border:1px solid #c1cfd8;min-width:0}.chart-card h3{margin:0;font-size:15px}canvas{width:100%;height:auto;aspect-ratio:10/7;touch-action:pan-y}@media(max-width:640px){.chart-grid{grid-template-columns:1fr}}button{padding:10px}</style><h1>DFB完整记录 · '+rows.length+'点'+(rows[0].demo?' · 模拟数据':'')+'</h1><p>横向拖动查看历史；按钮缩放时间。LD电压未接入，光功率为估算。</p><button id="back">前20秒</button><button id="next">后20秒</button><button id="all">最近20秒</button><button id="zoom-in">放大时间</button><button id="zoom-out">缩小时间</button><div id="chart"></div><script>'+script.replace(/<\/script/gi,'<\\/script')+'<\/script></html>');
+ }catch(e){fail(e);}}
+ function push(s,demo){
+  if(!session||session.demo!==demo){flush();session={id:Date.now()+'-'+Math.random().toString(16).slice(2),demo,label:new Date().toLocaleString()+(demo?' · 演示':' · 实测')};selected=session.id;write('sessions',session).then(sessions).catch(fail);last=null;total=missed=0;live.length=0;buffer.length=0;full=false;}
+  const now=Date.now();let gap=false;
+  if(last){const delta=(s.sampleSeq-last.sampleSeq)>>>0,dt=(s.uptime-last.uptime)>>>0;
+   if(delta===0)return;gap=dt>Math.max(250,3000/(s.streamHz||2))||delta>Math.ceil(50/(s.streamHz||2))+1||dt>60000;
+   if(gap)missed++;
+  }
+  const elapsed=last?last.elapsed+((s.uptime-last.uptime)>>>0)/1000:0;
+  const row={...s,ordinal:++total,time:new Date(now).toISOString(),elapsed,gap,demo,power_est_mW:s.pd_nA==null?null:s.pd_nA*10/227000,ld_mV:null};
+  if(last&&((s.uptime-last.uptime)>>>0)>60000)row.elapsed=last.elapsed+Math.max(.001,(now-last.wall)/1000);
+  last={...row,wall:now};buffer.push(row);live.push(row);if(live.length>6000)live.splice(0,live.length-6000);
+  windowTimes.push(now);windowTimes=windowTimes.filter(t=>t>now-3000);rate=windowTimes.length>1?(windowTimes.length-1)*1000/(now-windowTimes[0]):0;
+  if(now-lastRepaint>150){lastRepaint=now;if(!full)chart.set(live);$('history-rate').textContent=rate.toFixed(1)+' Hz 实收 / '+s.streamHz+' Hz 请求';
+   if(!diskError)$('history-info').textContent=(demo?'模拟记录':'真实记录')+'：'+total+'点；检测到'+missed+'处时间/序号缺口。自动保存在本机，'+(full?'正在看历史。':'显示最近6000点，导出保留全部。');
+   $('history-values').replaceChildren();for(const [name,a,v,unit]of [['LD电流',s.ld_uA==null?null:s.ld_uA/1000,s.setLd_nA/1e6,'mA'],['温度',s.temp_mC==null?null:s.temp_mC/1000,s.setTemp_mC/1000,'°C'],['TEC电压',s.tec_mV==null?null:s.tec_mV/1000,null,'V'],['TEC电流',s.tec_uA==null?null:s.tec_uA/1000,null,'mA'],['光功率估算',row.power_est_mW,null,'mW'],['LD两端电压',null,null,'V']]){const e=document.createElement('span');e.textContent=name+' 实际 '+(a==null?'未接入':a.toFixed(4))+' / 设定 '+(v==null?'—':v.toFixed(4))+' '+unit;$('history-values').append(e);}}
+  if(buffer.length>=100)flush();
+ }
+ function init(){chart=makeChart($('history-chart'),live,async()=>{if(full||!session)return;full=true;try{chart.set(await allRows(session.id));}catch(e){full=false;fail(e);}});sessions();setInterval(flush,1000);
+  $('chart-back').onclick=()=>chart.pan(-20);$('chart-forward').onclick=()=>chart.pan(20);
+  $('chart-live').onclick=()=>{selected=session?.id;full=false;chart.set(live);chart.live();};
+  $('chart-all').onclick=async()=>{try{selected=session?.id;chart.set(await allRows(selected));full=true;chart.all();}catch(e){fail(e);}};
+  $('history-open').onclick=async()=>{try{selected=$('history-sessions').value;chart.set(await allRows(selected));full=true;chart.all();$('history-info').textContent='查看本机已保存记录；新数据仍继续记录。';}catch(e){fail(e);}};
+  $('history-csv').onclick=csv;$('chart-export').onclick=exportHTML;
+  $('set-rate').onclick=async()=>{try{const hz=await link.send(DFB.CMD.STREAM,Uint8Array.of(Number($('record-rate').value)),true);$('history-info').textContent='板端接受 '+hz+' Hz，实际速率以实收为准。';}catch(e){$('history-info').textContent=e.message;}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+ }
+ root.DfbHistory={redraw(){chart?.redraw();},push,exportCSV:csv,disconnect(){flush();session=null;last=null;windowTimes=[];},rate(hz){$('history-info').textContent='板端接受 '+hz+' Hz；等待原始监测数据。';},flush};
+ init();
+})(window);
+
+'use strict';
+const $ = id => document.getElementById(id);
+const guardNames = ['LD过流','LD电源欠压','LD电源过压','整板电子保险丝','TEC温度窗口','TEC电流窗口','TEC电压窗口','TEC供电窗口','TEC降压电源','TEC温度跟踪','LD总保护','TEC总保护'];
+const faultText = ['LD过流：排除原因后按SW1或断电清除硬件锁存，再启动。','LD电源欠压：检查电源。','LD电源过压：检查电源。','电子保险丝故障：排除原因后重新上电。','测温越界：检查NTC。','TEC电流越界。','TEC电压越界。','TEC供电异常。','TEC降压异常。','温度跟踪异常：检查散热及NTC。','LD总保护未满足。','TEC总保护未满足。'];
+function faultDescription(mask) { const a = faultText.filter((_,i)=>mask & (1<<i)); for(const [bit,text] of [[16,'ADC初始化失败，检查后重新上电。'],[17,'启动或联锁失败，检查保护和负载。'],[18,'串口故障，检查后重新上电。'],[19,'采样或NTC异常。'],[20,'DAC通信或电流异常，检查后重新上电。'],[21,'时钟异常。'],[22,'TEC原始采样超过1150mA，检查限流及采样。']]) if(mask & (1<<bit)) a.push(text); return a.join(' '); }
+const states = ['待机','温控启动中','温度稳定中','温度已稳定','激光运行中','故障已锁存'];
+let faultDiagnostic=null,adcDiagnostic=null;
+let last = null, seen = 0, linked = false, connecting = false, demo = false, busy = 0;
+let demoTimer, demoTransition, deviceName = '', dirtyCurrent = false, dirtyTemp = false, logs = [];
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const supported = !!navigator.bluetooth && window.isSecureContext;
+const link = new DFBBle({
+  state: text => { $('connect').textContent = text; },
+  connected: name => { linked = true; deviceName = name; seen = 0; message('蓝牙已连接，正在读取驱动板状态。'); render(); },
+  disconnected: () => { linked = false; last = null;faultDiagnostic=null;adcDiagnostic=null; seen = 0; busy = 0; DfbHistory.disconnect(); dirtyCurrent = dirtyTemp = false; render(); },
+  status: acceptStatus,
+  diagnostic: d=>{faultDiagnostic=d;render();},
+  adcDiagnostic:d=>{adcDiagnostic=d;render();},
+  sample: s => DfbHistory.push(s,false),
+  rate: hz => DfbHistory.rate(hz),
+  error: e => message(e.message || '蓝牙通信异常', 'error')
+});
+function message(text, kind = '') { $('notice').textContent = text; $('notice').className = 'notice ' + kind; }
+function value(id, n, scale, digits) { $(id).textContent = n === null || n === undefined ? '—' : (n / scale).toFixed(digits); }
+function sFirmwareCompatible(){return !!(last?.flags&32768)&&!!(last?.guards&8192)&&!!(last?.guards&32768)&&!!(last?.guards&65536);}
+function fresh() { return linked && !!last && (demo || Date.now() - seen < 1600); }
+function canControl() { return fresh() && sFirmwareCompatible() && !last.faults && last.state !== 5 && !busy; }
+function acceptStatus(status) {
+  last = status; seen = Date.now();if(!(status.faults&528)&&!(status.guards&131072))faultDiagnostic=null;
+  if (!dirtyCurrent) $('target-current').value = (status.setLd_nA / 1e6).toFixed(6);
+  if (!dirtyTemp) $('target-temp').value = (status.setTemp_mC / 1000).toFixed(3);
+  if(demo)DfbHistory.push({...status,sampleSeq:status.uptime/500,streamHz:2},true);
+  render();
+}
+function render() {
+  const ok = fresh(), age = seen ? (Date.now() - seen) / 1000 : 0;
+  document.body.classList.toggle('stale', linked && !ok); document.body.classList.toggle('demo', demo);
+  if (!connecting) $('connect').textContent = demo ? '结束演示' : linked ? '断开连接' : '连接设备';
+  $('connect').disabled = connecting;
+  $('connection-tag').textContent = demo ? '演示模式 · 模拟数据' : linked ? ok ? '设备已连接' : '等待设备数据' : '尚未连接';
+  $('connection-title').textContent = demo ? '体验控制面板' : linked ? deviceName || 'DFB1550' : '连接你的激光器';
+  $('connection-hint').textContent = demo ? '以下数值仅用于演示，没有连接或控制真实硬件。' : linked ? ok ? (sFirmwareCompatible()?'已收到驱动板数据，可直接操作。':'固件与ADC-RAMP-v5网页不匹配，请使用配套固件。') : '若持续没有读数，请确认板端已烧录配套的通信程序。' : '给驱动板通电，打开手机蓝牙，然后点击连接。';
+  $('freshness').textContent = ok ? '实时数据 · 2次/秒' : linked ? seen ? `数据已过期 · ${age.toFixed(1)}秒` : '等待板端上报' : '等待连接';
+  const s = last;
+  $('autoboot-state').textContent=!ok?'未读取':(s.guards&16384)?'旧版设定已保留；换件核验后重新保存，才恢复开机自动运行':(s.flags&4096)?'参数/配置正在应用，保存尚未完成':!(s.flags&16)?'开机自动运行关闭':(s.flags&16384)?'已保存：自动运行开启；下载后首次保持关闭，下次普通复位生效':(s.flags&8192)?'已保存：自动运行开启；本次异常复位或参数不符，自动启动被抑制':(s.flags&32)?'已保存：正在自动启动':'已保存：开机/复位自动运行开启';
+  $('autoboot-enable').disabled=$('autoboot-disable').disabled=!canControl();
+
+  value('power-estimate', s?.pd_nA == null ? null : s.pd_nA * 10 / 227000, 1, 2);
+  value('ld-current', s?.ld_uA, 1000, 3); value('temperature', s?.temp_mC, 1000, 3);
+  value('tec-voltage', s?.tec_mV, 1000, 3); value('tec-current', s?.tec_uA, 1000, 3); value('pd-current', s?.pd_nA, 1000, 3);
+  for (const [id, field] of [['vin','vin_mV'],['vld','vld_mV'],['vsys','vsys_mV']]) $(id).textContent = s?.[field] == null ? '未配置采样' : (s[field] / 1000).toFixed(3) + ' V';
+  $('ld-mode').textContent = !ok ? '激光状态未知' : (s.flags & 1) ? 'LD驱动已使能' : 'LD驱动已关闭';
+  $('tec-mode').textContent = !ok ? '温控状态未知' : !(s.flags & 2) ? '温控已关闭' : (s.flags & 4) ? '温度已稳定' : (s.guards&4096)?'接近限流，继续调温':'温控运行中';
+  $('run-state').textContent = ok ? states[s.state] : '状态未知';
+  $('current-accepted').textContent = s ? `板端设定：${(s.setLd_nA / 1e6).toFixed(6)} mA` : '板端设定：—';
+  $('temp-accepted').textContent = s ? `板端设定：${(s.setTemp_mC / 1000).toFixed(3)} °C` : '板端设定：—';
+  $('temp-applied').textContent=adcDiagnostic?`过渡目标：${(adcDiagnostic.appliedTemp_mC/1000).toFixed(3)} °C`:'过渡目标：—';
+  $('adc-detail').textContent=adcDiagnostic?`温度输入 ${(adcDiagnostic.temp_uV/1e6).toFixed(6)} V · VDDA1/5 ${(adcDiagnostic.vdda1_uV/1e6).toFixed(4)}/${(adcDiagnostic.vdda5_uV/1e6).toFixed(4)} V · 参考码 ${adcDiagnostic.ref1}/${adcDiagnostic.ref5} · 样本年龄 ${adcDiagnostic.age} ms`:'等待设备数据';
+  $('permission').textContent = !ok ? '等待连接' : '连接后可直接控制';
+  const unmet=ok?DFB.ldStartReasons(s):[];
+  $('run-hint').textContent = !linked ? '连接后可直接操作；一键启动将自动等待温控条件满足。' : !ok ? '设备数据已过期，等待状态更新。' : (s.guards&131072) ? '温度偏离，LD暂停；温控继续，恢复到±0.2°C并通过联锁后自动出光。' : (s.flags&4096) ? '正在自动停光更新参数，完成后恢复；点击停止可取消。' : (s.flags&1) ? (s.state===4?'LD运行中；温差超±0.5°C时暂停LD，温控继续。':'LD已使能，等待板上硬件延时与电流建立。') : (s.flags&2048) ? '出光已排队，无需再按：'+(unmet.join('；')||'条件满足后自动启动。') : unmet.length?'可提前申请启动，等待条件：'+unmet.join('；'):'温度及联锁已通过，可以启动。';
+  const allowed = !!canControl();
+  for (const b of document.querySelectorAll('[data-step], #target-current, #target-temp, #apply-current, #apply-temp')) b.disabled = !allowed;
+  $('start-tec').disabled = !allowed || !!(s?.flags & 2);
+  $('start-ld').disabled = $('start-all').disabled = !allowed || !!(s?.flags & (1|2048));
+  $('clear-fault').disabled = !ok || !s?.faults || !!busy;
+  $('stop-ld').disabled = !linked; $('stop-all').disabled = !linked;
+  $('download-log').disabled = !logs.length;
+  $('demo-toggle').textContent = demo ? '返回真实连接' : '先看演示';
+  if (s) {
+    $('target-current').min = (s.ldMin_uA / 1000).toString(); $('target-current').max = (s.ldMax_uA / 1000).toString();
+    $('target-temp').min = (s.tempMin_mC / 1000).toString(); $('target-temp').max = (s.tempMax_mC / 1000).toString();
+  }
+  $('fault-summary').textContent = !ok ? '等待设备上报' : s.faults ? '存在故障' : '无锁存故障';
+  const guards = $('guard-list'); guards.replaceChildren();
+  if (!ok) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = '连接后显示各项硬件保护状态。'; guards.append(p); }
+  else guardNames.forEach((name, i) => {
+    const relevant = i < 5 || i === 10 || !!(s.flags & 2), normal = !!(s.guards & (1 << i)), div = document.createElement('div'), text = document.createElement('span'), b = document.createElement('b');
+    div.className = 'guard' + (!relevant || normal ? '' : ' bad'); text.textContent = name; b.textContent = !relevant ? '温控未启动' : normal ? '正常' : '未满足'; div.append(text, b); guards.append(div);
+  });
+  if(ok&&(s.flags&64)){
+    for(const [name,normal] of [['8834锁温 TMPGD_N',!!(s.flags&128)],['启动温差 ≤±0.2°C / 运行±0.5°C',Math.abs(s.temp_mC-s.setTemp_mC)<=((s.flags&1)?500:200)],['ADC采样有效',!!(s.flags&256)]]){
+      const div=document.createElement('div'), label=document.createElement('span'), b=document.createElement('b');
+      div.className='guard'+(normal?'':' bad');label.textContent=name;b.textContent=normal?'通过':'未通过';div.append(label,b);guards.append(div);
+    }
+  }
+  $('thermal-detail').hidden=!ok||!((s.faults&528)||(s.guards&131072));
+  $('thermal-detail').textContent=ok&&((s.faults&528)||(s.guards&131072))?((s.guards&131072)?'LD暂停；温控继续。':'')+DFB.thermalDescription(faultDiagnostic):'';
+  $('fault-detail').hidden = !ok || !s.faults;
+  $('fault-detail').textContent = s?.faults ? faultDescription(s.faults) : '';
+}
+async function connect() {
+  if (demo) return toggleDemo();
+  if (linked) { await link.disconnect(); message('连接已断开。'); return; }
+  if (!supported) { $('help').showModal(); return; }
+  connecting = true; render();
+  try { await link.connect(); }
+  catch (e) { message(e.name === 'NotFoundError' ? '没有选择设备。确认驱动板已通电，再点连接。' : e.message || '连接失败，请重试。', 'warning'); }
+  finally { connecting = false; render(); }
+}
+function checkedInteger(text, scale, min, max) {
+  if (!text.trim()) throw new Error('请填写目标值。');
+  const n = Number(text), scaled = Math.round(n * scale);
+  if (!Number.isFinite(n) || !Number.isSafeInteger(scaled) || scaled < min || scaled > max) throw new Error(`设定超出设备允许范围：${min/scale}～${max/scale}。`);
+  return scaled;
+}
+async function action(command, payload, label, bypass = false) {
+  if (!linked || (!bypass && !canControl())) { message('请连接设备并等待板端状态有效。', 'warning'); return; }
+  busy++; render(); message(`正在${label}，等待板端确认。`);
+  try {
+    const accepted = demo ? await demoCommand(command, payload) : await link.send(command, payload, true);
+    if (command === DFB.CMD.SET_LD) { dirtyCurrent = false; $('target-current').value = (accepted / 1e6).toFixed(6); }
+    if (command === DFB.CMD.SET_TEMP) { dirtyTemp = false; $('target-temp').value = (accepted / 1000).toFixed(3); }
+    message(command===DFB.CMD.PROFILE?'保存请求已接受，等页面显示“已保存”后再复位。':`${label}请求已被板端接受，请查看实际运行状态。`);
+    if (!demo && linked) await link.send(DFB.CMD.STATUS);
+  } catch (e) { message(e.message || '操作未被确认', 'error'); }
+  finally { busy = Math.max(0,busy-1); render(); }
+}
+$('connect').addEventListener('click', connect);
+$('target-current').addEventListener('input', () => { dirtyCurrent = true; });
+$('target-temp').addEventListener('input', () => { dirtyTemp = true; });
+$('apply-current').addEventListener('click', () => {
+  try { if (!last) return; const n = checkedInteger($('target-current').value, 1e6, last.ldMin_uA * 1000, last.ldMax_uA * 1000); action(DFB.CMD.SET_LD, DFB.integer(n), '应用电流'); }
+  catch (e) { message(e.message, 'warning'); }
+});
+$('apply-temp').addEventListener('click', () => {
+  try { if (!last) return; const n = checkedInteger($('target-temp').value, 1000, last.tempMin_mC, last.tempMax_mC); action(DFB.CMD.SET_TEMP, DFB.integer(n, true), '应用温度'); }
+  catch (e) { message(e.message, 'warning'); }
+});
+for (const b of document.querySelectorAll('[data-step]')) b.addEventListener('click', () => {
+  if (!canControl()) return;
+  const [kind, sign] = b.dataset.step.split(':'), current = kind === 'current';
+  const input = $(current ? 'target-current' : 'target-temp'), increment = current ? Number($('current-step').value) : .001;
+  const number = Number(input.value) + Number(sign) * increment;
+  if (!Number.isFinite(number) || number < Number(input.min) - 1e-10 || number > Number(input.max) + 1e-10) return;
+  input.value = number.toFixed(current ? 6 : 3); if (current) dirtyCurrent = true; else dirtyTemp = true;
+  action(current?DFB.CMD.SET_LD:DFB.CMD.SET_TEMP,DFB.integer(Math.round(number*(current?1e6:1000)),!current),current?'调整电流':'调整温度');
+});
+$('start-all').addEventListener('click',()=>action(DFB.CMD.START_SYSTEM,new Uint8Array(),'一键启动'));
+$('clear-fault').addEventListener('click',()=>action(DFB.CMD.CLEAR,new Uint8Array(),'复位已恢复的故障',true));
+$('start-tec').addEventListener('click', () => action(DFB.CMD.START_TEC, new Uint8Array(), '启动温控'));
+$('start-ld').addEventListener('click', () => action(DFB.CMD.START_LD, new Uint8Array(), '出光'));
+$('stop-ld').addEventListener('click', () => action(DFB.CMD.STOP, Uint8Array.of(0), '停止出光', true));
+$('stop-all').addEventListener('click', () => action(DFB.CMD.STOP, Uint8Array.of(1), '全部停机', true));
+async function copyURL() {
+  const url = location.origin + location.pathname;
+  try { await navigator.clipboard.writeText(url); message('网址已复制。在 Bluefy 中打开一次后，可加入收藏。'); }
+  catch { message('请复制浏览器地址栏中的本页网址。', 'warning'); }
+}
+$('copy-url').addEventListener('click', copyURL); $('help-copy').addEventListener('click', copyURL);
+$('help-open').addEventListener('click', () => $('help').showModal()); $('help-close').addEventListener('click', () => $('help').close());
+if (!supported) {
+  $('browser-guide').hidden = false;
+  $('browser-hint').textContent = isIOS ? 'iPhone：首次安装 Bluefy，用它打开本页，即可使用蓝牙。Safari 无法直接连接。' : '当前浏览器不支持网页蓝牙。安卓请用 Chrome；电脑请用支持蓝牙的 Chrome 或 Edge，并打开 HTTPS 正式网址。';
+  $('bluefy-download').hidden = !isIOS;
+}
+$('download-log').addEventListener('click', () => DfbHistory.exportCSV());
+async function toggleDemo() {
+  if (connecting || busy) return;
+  clearInterval(demoTimer); clearTimeout(demoTransition);
+  if (demo) { demo = false; linked = false; last = null;faultDiagnostic=null;adcDiagnostic=null; seen = 0; logs = []; message('已退出演示。连接真实驱动板后才会显示设备数据。'); render(); return; }
+  await link.disconnect(); demo = true; linked = true; deviceName = '模拟设备'; logs = [];
+  last = { uptime:0,state:0,flags:32776,validMask:31,ld_uA:0,temp_mC:25000,tec_mV:0,tec_uA:0,pd_nA:0,vin_mV:null,vld_mV:null,vsys_mV:null,setLd_nA:39230000,setTemp_mC:25000,faults:0,guards:110591,ldMin_uA:24000,ldMax_uA:69100,tempMin_mC:18000,tempMax_mC:35000 };
+  dirtyCurrent = dirtyTemp = false; acceptStatus({...last}); message('演示模式：所有数值均为模拟，不会向真实设备发送指令。', 'warning');
+  demoTimer = setInterval(() => {
+    if (!demo) return;
+    const s = {...last}; s.uptime += 500;
+    s.ld_uA = (s.flags & 1) ? Math.round(s.setLd_nA / 1000) : 0;
+    s.temp_mC = s.setTemp_mC; s.tec_mV = (s.flags & 2) ? -150 : 0; s.tec_uA = (s.flags & 2) ? 80000 : 0; s.pd_nA = (s.flags & 1) ? 227000 : 0;
+    acceptStatus(s);
+  }, 500);
+}
+async function demoCommand(command, payload) {
+  await new Promise(resolve => setTimeout(resolve, 180));
+  if (!demo) throw new Error('演示已结束');
+  const d = new DataView(payload.buffer, payload.byteOffset, payload.byteLength); let v = 0;
+  if (command === DFB.CMD.PROFILE) {if(payload[0])last.flags|=16;else last.flags&=~16;v=payload[0];}
+  if (command === DFB.CMD.SET_LD) last.setLd_nA = v = d.getUint32(0, true);
+  if (command === DFB.CMD.SET_TEMP) last.setTemp_mC = v = d.getInt32(0, true);
+  if (command === DFB.CMD.START_TEC) { last.flags |= 2; last.state = 2; demoTransition = setTimeout(() => { if (demo && (last.flags & 2)) { last.flags |= 4; last.state = 3; } }, 2500); }
+  if (command === DFB.CMD.START_LD || command === DFB.CMD.START_SYSTEM) { last.flags |= 2|2048; last.state=2; clearTimeout(demoTransition);demoTransition=setTimeout(()=>{if(demo&&(last.flags&2048)){last.flags=(last.flags|1|4)&~2048;last.state=4;}},1500); }
+  if(command===DFB.CMD.CLEAR){last.faults=0;last.state=0;last.flags&=~(1|2|4|2048);}
+  if (command === DFB.CMD.STOP) { last.flags &= ~(1|2048);clearTimeout(demoTransition); if (payload[0] === 1) { last.flags &= ~6; last.state = 0; clearTimeout(demoTransition); } else last.state = (last.flags & 4) ? 3 : 0; }
+  acceptStatus({...last}); return v;
+}
+$('demo-toggle').addEventListener('click', toggleDemo);
+document.addEventListener('visibilitychange', () => { if (document.hidden && !demo && linked) link.disconnect(); });
+window.addEventListener('pagehide', () => { if (!demo) link.disconnect(); });
+setInterval(render, 400);
+render();
+
+
+$('autoboot-enable').onclick=()=>action(DFB.CMD.PROFILE,Uint8Array.of(1),'保存并启用开机/复位自动运行');
+$('autoboot-disable').onclick=()=>action(DFB.CMD.PROFILE,Uint8Array.of(0),'关闭开机自动运行');
+
+function selectPage(name){
+ for(const page of ['control','charts']){
+  const active=page===name;document.getElementById('page-'+page).hidden=!active;
+  document.getElementById('tab-'+page).setAttribute('aria-selected',String(active));
+ }
+ if(name==='charts')DfbHistory.redraw?.();
+}
+$('tab-control').addEventListener('click',()=>selectPage('control'));
+$('tab-charts').addEventListener('click',()=>selectPage('charts'));
+</script></body></html>
